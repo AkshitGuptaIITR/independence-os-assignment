@@ -5,15 +5,16 @@ T07 (build_claim_packet), T10 (visit_outcome).
 The prompt text below is a design decision: do not change it without updating
 NOTE_PROMPT_VERSION (that also invalidates the LLM cache).
 """
+import hashlib
 import json
 import sqlite3
 from datetime import date, timedelta
 
 from . import store
 from .config import cfg
-from .contracts import (CareGapReferral, ChecklistItem, ClaimPacket, DiagnosisCandidate,
-                        NoteDraft, NoteStatement, PreVisitChecklist, SoapNote,
-                        TranscriptSegment, VisitOutcome)
+from .contracts import (CareGapReferral, ChecklistItem, ClaimDiagnosis, ClaimPacket,
+                        DiagnosisCandidate, NoteDraft, NoteStatement, PreVisitChecklist,
+                        ServiceLine, SoapNote, TranscriptSegment, VisitOutcome)
 
 NOTE_PROMPT_VERSION = "note-v1"
 
@@ -431,6 +432,70 @@ def draft_note(con: sqlite3.Connection, referral: CareGapReferral, encounter_id:
     return note
 
 
+def _claim_diagnoses(note: SoapNote) -> list[ClaimDiagnosis]:
+    """Build pointer-indexed ClaimDiagnosis list from accepted confirmed note diagnoses."""
+    icd_cfg = cfg("icd10cm_subset")
+    asthma_vs = set(icd_cfg["asthma_value_set"])
+    code_labels = icd_cfg["codes"]
+    confirmed = [d for d in note.diagnoses if d.status == "accepted" and d.certainty == "confirmed"]
+    ordered = [d for d in confirmed if d.icd10 in asthma_vs] + [d for d in confirmed if d.icd10 not in asthma_vs]
+
+    result: list[ClaimDiagnosis] = []
+    for ptr, dx in enumerate(ordered, 1):
+        dx_sources = set(dx.source_ids)
+        stmt_ids = [st.statement_id for st in note.statements if dx_sources & set(st.source_ids)]
+        result.append(ClaimDiagnosis(
+            pointer=ptr,
+            icd10=dx.icd10,
+            label=code_labels.get(dx.icd10, dx.label),
+            source_statement_ids=stmt_ids,
+        ))
+    return result
+
+
+def _claim_service_lines(note: SoapNote, num_diagnoses: int, place_of_service: str,
+                         clinician: dict, payer_cfg: dict) -> list[ServiceLine]:
+    """Build ServiceLine proposals/clinician lines and apply CPT modifiers."""
+    svc_codes = cfg("service_codes")["codes"]
+    lines: list[ServiceLine] = []
+
+    em_code = clinician.get("em_code")
+    if em_code:
+        pointers = list(range(1, min(num_diagnoses, 4) + 1))
+        lines.append(ServiceLine(code=em_code, diagnosis_pointers=pointers, chosen_by="clinician"))
+
+    p_stmts = [st for st in note.statements if st.section == "P" and st.status == "supported"]
+    for code, meta in svc_codes.items():
+        keywords = meta.get("plan_keywords")
+        if meta.get("kind") == "procedure" and keywords:
+            kws = [k.lower() for k in keywords]
+            matched = [st.statement_id for st in p_stmts if any(k in st.text.lower() for k in kws)]
+            if matched:
+                lines.append(ServiceLine(
+                    code=code,
+                    diagnosis_pointers=[1],
+                    chosen_by="scribe_proposal",
+                    source_statement_ids=matched,
+                ))
+
+    for extra_code in clinician.get("extra_service_codes") or []:
+        lines.append(ServiceLine(code=extra_code, diagnosis_pointers=[1], chosen_by="clinician"))
+
+    if not clinician.get("remove_modifiers"):
+        has_proc = any(svc_codes.get(line.code, {}).get("kind") == "procedure" for line in lines)
+        if has_proc:
+            for line in lines:
+                if svc_codes.get(line.code, {}).get("kind") == "em" and "25" not in line.modifiers:
+                    line.modifiers.append("25")
+        if place_of_service in payer_cfg["telehealth_place_of_service"]:
+            th_mod = payer_cfg["telehealth_modifier"]
+            for line in lines:
+                if th_mod not in line.modifiers:
+                    line.modifiers.append(th_mod)
+
+    return lines
+
+
 def build_claim_packet(con: sqlite3.Connection, referral: CareGapReferral, note: SoapNote,
                        encounter_id: str, clinician: dict) -> ClaimPacket:
     """Assemble the unapproved claim packet (rules in tasks/T07.md).
@@ -438,7 +503,93 @@ def build_claim_packet(con: sqlite3.Connection, referral: CareGapReferral, note:
     `clinician` is the visit file's "simulated_clinician" block, e.g.
     {"em_code": "99214", "extra_service_codes": [], "remove_modifiers": false}.
     """
-    raise NotImplementedError("T07")
+    payer_cfg = cfg("payer_mock_qhp")
+    clinic_cfg = cfg("clinic")
+
+    raw_id = f"{referral.patient_id}|{encounter_id}|{note.version}"
+    claim_id = "clm-" + hashlib.sha256(raw_id.encode("utf-8")).hexdigest()[:16]
+
+    enc = con.execute(
+        "SELECT e.*, p.npi AS provider_npi FROM encounter e "
+        "LEFT JOIN provider p ON e.provider_id = p.provider_id "
+        "WHERE e.encounter_id = ?",
+        (encounter_id,),
+    ).fetchone()
+    if enc is None:
+        raise ValueError(f"Encounter not found: {encounter_id}")
+    service_date = date.fromisoformat(enc["started_at"][:10])
+    service_date_s = service_date.isoformat()
+    place_of_service = enc["place_of_service"] or clinic_cfg["default_place_of_service"]
+
+    pat = con.execute("SELECT * FROM patient WHERE patient_id = ?", (referral.patient_id,)).fetchone()
+    patient_dict = {
+        "id": pat["patient_id"],
+        "given_name": pat["given_name"],
+        "family_name": pat["family_name"],
+        "birth_date": pat["birth_date"],
+        "sex": pat["sex"],
+    }
+
+    cov = con.execute(
+        "SELECT member_id, subscriber_relationship, subscriber_name FROM coverage "
+        "WHERE patient_id = ? AND substr(period_start, 1, 10) <= ? "
+        "AND (period_end IS NULL OR substr(period_end, 1, 10) >= ?) "
+        "ORDER BY period_start DESC LIMIT 1",
+        (referral.patient_id, service_date_s, service_date_s),
+    ).fetchone()
+    if cov is not None:
+        subscriber_dict = {
+            "member_id": cov["member_id"],
+            "relationship": cov["subscriber_relationship"],
+            "name": cov["subscriber_name"],
+        }
+    else:
+        subscriber_dict = {
+            "member_id": None,
+            "relationship": payer_cfg["subscriber_relationship"],
+            "name": None,
+        }
+
+    diagnoses = _claim_diagnoses(note)
+    service_lines = _claim_service_lines(note, len(diagnoses), place_of_service, clinician, payer_cfg)
+
+    packet = ClaimPacket(
+        claim_id=claim_id,
+        gap_id=referral.gap_id,
+        encounter_id=encounter_id,
+        note_id=note.note_id,
+        note_version=note.version,
+        patient=patient_dict,
+        subscriber=subscriber_dict,
+        payer_id=payer_cfg["payer_id"],
+        product_line=payer_cfg["product_line"],
+        billing_npi=clinic_cfg["billing_npi"],
+        rendering_npi=enc["provider_npi"] or "",
+        place_of_service=place_of_service,
+        service_date=service_date,
+        episode_encounter_class=referral.episode_class,
+        diagnoses=diagnoses,
+        service_lines=service_lines,
+        status="DRAFT",
+    )
+
+    con.execute(
+        "INSERT OR REPLACE INTO claim "
+        "(claim_id, encounter_id, gap_id, note_id, note_version, status, packet_json, content_hash) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        (
+            packet.claim_id,
+            packet.encounter_id,
+            packet.gap_id,
+            packet.note_id,
+            packet.note_version,
+            packet.status,
+            packet.model_dump_json(),
+            None,
+        ),
+    )
+    con.commit()
+    return packet
 
 
 def visit_outcome(con: sqlite3.Connection, referral: CareGapReferral, note: SoapNote,
