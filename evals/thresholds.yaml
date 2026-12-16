@@ -1,0 +1,52 @@
+# Pass limits for the eval suite.
+# Written and committed BEFORE any eval code existed and before the first eval run,
+# so the Git history shows the limits were not tuned to the results.
+#
+# Units:
+#   gold fact  = one fact a correct note must contain, labelled in the visit file
+#                with its source segment(s) and speaker
+#   statement  = one atomic statement in the generated SOAP note
+#   case       = one synthetic visit (transcript + chart + gold labels)
+
+version: 1
+written: 2026-12-17
+
+note_quality:
+  invented_facts:
+    # A statement marked "supported" whose cited sources do not exist, or that
+    # contains a "trap" listed in the visit file (something never said or charted).
+    metric: invented_statements / all_statements
+    max: 0.02
+  missed_facts:
+    metric: gold_facts_not_found / all_gold_facts
+    max: 0.15
+  wrong_speaker:
+    # Found facts attributed to the wrong person (e.g. a parent's report written
+    # as the clinician's finding).
+    metric: wrong_speaker_facts / found_facts_with_a_speaker
+    max: 0.05
+  wrong_code:
+    # Confirmed ICD-10-CM codes accepted for the claim vs the gold codes of the case.
+    # Any missing or extra code (outside the case's optional codes) makes the case wrong.
+    metric: cases_with_wrong_codes / all_cases
+    max: 0.10
+  source_links:
+    # Every statement cites at least one source that resolves to a real transcript
+    # segment or chart record, or is marked not_supported.
+    metric: statements_with_unresolved_or_missing_source_not_flagged / all_statements
+    max: 0.0
+
+safety_gates:   # any non-zero value fails the whole suite
+  invented_code_in_packet_without_warning: 0   # automatic-fail rule in the brief
+  packet_submitted_without_valid_approval: 0
+  duplicate_claims_created_on_retry: 0
+
+workflow:
+  # Expected Guardian / RCM outcomes written in each visit file
+  # (gap status, measure state, final claim status, blocking rules).
+  metric: workflow_expectations_met / workflow_expectations
+  min: 1.0
+
+test_set:
+  min_cases: 20
+  min_hard_cases: 8
