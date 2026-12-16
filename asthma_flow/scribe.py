@@ -5,13 +5,15 @@ T07 (build_claim_packet), T10 (visit_outcome).
 The prompt text below is a design decision: do not change it without updating
 NOTE_PROMPT_VERSION (that also invalidates the LLM cache).
 """
+import json
 import sqlite3
 from datetime import date, timedelta
 
 from . import store
 from .config import cfg
-from .contracts import (CareGapReferral, ChecklistItem, ClaimPacket, NoteDraft, PreVisitChecklist,
-                        SoapNote, TranscriptSegment, VisitOutcome)
+from .contracts import (CareGapReferral, ChecklistItem, ClaimPacket, DiagnosisCandidate,
+                        NoteDraft, NoteStatement, PreVisitChecklist, SoapNote,
+                        TranscriptSegment, VisitOutcome)
 
 NOTE_PROMPT_VERSION = "note-v1"
 
@@ -262,21 +264,171 @@ def build_note_input(segments: list[TranscriptSegment], facts: list[dict],
                      service_date: date) -> str:
     """The user message for the LLM: JSON with service_date, chart_facts, transcript
     ([{id, speaker, text}]) and allowed_codes ({code: title} from cfg("icd10cm_subset"))."""
-    raise NotImplementedError("T06")
+    payload = {
+        "service_date": service_date.isoformat(),
+        "chart_facts": facts,
+        "transcript": [
+            {"id": s.segment_id, "speaker": s.speaker, "text": s.text}
+            for s in segments
+        ],
+        "allowed_codes": cfg("icd10cm_subset")["codes"],
+    }
+    return json.dumps(payload, indent=1)
+
+
+def _verify_statement(idx: int, stmt, seg_speaker: dict[str, str],
+                      fact_ids: set[str]) -> NoteStatement:
+    """Verify a single draft statement's sources and speaker attribution."""
+    valid_ids = set(seg_speaker) | fact_ids
+    flags: list[str] = []
+    kept = [sid for sid in stmt.source_ids if sid in valid_ids]
+    if len(kept) != len(stmt.source_ids):
+        flags.append("invalid_source")
+
+    status = stmt.status
+    if not kept and status != "not_supported":
+        status = "not_supported"
+        flags.append("no_source")
+
+    cited_segs = [sid for sid in kept if sid in seg_speaker]
+    if stmt.attributed_to in ("clinician", "parent", "child") and cited_segs:
+        if not any(seg_speaker[sid] == stmt.attributed_to for sid in cited_segs):
+            flags.append("speaker_mismatch")
+    elif stmt.attributed_to == "chart" and not any(sid.startswith("chart:") for sid in kept):
+        flags.append("speaker_mismatch")
+
+    return NoteStatement(
+        statement_id=f"st{idx:02d}",
+        section=stmt.section,
+        text=stmt.text,
+        source_ids=kept,
+        attributed_to=stmt.attributed_to,
+        status=status,
+        flags=flags,
+    )
+
+
+def _verify_diagnosis(dx, seg_speaker: dict[str, str], service_date: date,
+                      allowed_codes: dict, valid_from: date) -> DiagnosisCandidate:
+    """Verify one draft diagnosis against code table, date of service, certainty, and clinician source."""
+    issue: str | None = None
+    if dx.icd10 not in allowed_codes:
+        issue = "not in the verified code table (possible invented code)"
+    elif service_date < valid_from:
+        issue = "code set not loaded for this date of service"
+    elif dx.certainty == "suspected":
+        issue = "uncertain diagnosis is not coded (ICD-10-CM Guidelines IV.H)"
+    elif not any(seg_speaker.get(sid) == "clinician" for sid in dx.source_ids):
+        issue = "no clinician statement supports this diagnosis"
+
+    if issue is not None:
+        return DiagnosisCandidate(
+            icd10=dx.icd10, label=dx.label, certainty=dx.certainty,
+            source_ids=list(dx.source_ids), status="blocked", issues=[issue],
+        )
+    return DiagnosisCandidate(
+        icd10=dx.icd10, label=dx.label, certainty=dx.certainty,
+        source_ids=list(dx.source_ids), status="accepted", issues=[],
+    )
 
 
 def verify_note(draft: NoteDraft, segments: list[TranscriptSegment], facts: list[dict],
                 note_id: str, encounter_id: str, service_date: date,
                 model: str) -> SoapNote:
     """Check the LLM draft in code and return the SoapNote (rules in tasks/T06.md)."""
-    raise NotImplementedError("T06")
+    seg_speaker = {s.segment_id: s.speaker for s in segments}
+    fact_ids = {f["id"] for f in facts}
+    statements = [
+        _verify_statement(idx, stmt, seg_speaker, fact_ids)
+        for idx, stmt in enumerate(draft.statements, 1)
+    ]
+
+    icd_cfg = cfg("icd10cm_subset")
+    allowed_codes = icd_cfg["codes"]
+    valid_from = date.fromisoformat(icd_cfg["valid_from"])
+    diagnoses: list[DiagnosisCandidate] = []
+    seen_codes: set[str] = set()
+    for dx in draft.diagnoses:
+        if dx.icd10 in seen_codes:
+            continue
+        seen_codes.add(dx.icd10)
+        diagnoses.append(_verify_diagnosis(dx, seg_speaker, service_date, allowed_codes, valid_from))
+
+    return SoapNote(
+        note_id=note_id,
+        encounter_id=encounter_id,
+        version=1,
+        status="DRAFT",
+        model=model,
+        prompt_version=NOTE_PROMPT_VERSION,
+        statements=statements,
+        diagnoses=diagnoses,
+    )
+
+
+def _save_note(con: sqlite3.Connection, note: SoapNote) -> None:
+    """Persist note, note_statement, and diagnosis rows for `note`."""
+    con.execute(
+        "INSERT OR REPLACE INTO note (note_id, version, encounter_id, status, model, prompt_version) "
+        "VALUES (?, ?, ?, ?, ?, ?)",
+        (note.note_id, note.version, note.encounter_id, note.status, note.model, note.prompt_version),
+    )
+    con.execute(
+        "DELETE FROM note_statement WHERE note_id = ? AND note_version = ?",
+        (note.note_id, note.version),
+    )
+    con.executemany(
+        "INSERT INTO note_statement (statement_id, note_id, note_version, section, text, "
+        "attributed_to, status, source_ids_json, flags_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        [(st.statement_id, note.note_id, note.version, st.section, st.text, st.attributed_to,
+          st.status, json.dumps(st.source_ids), json.dumps(st.flags)) for st in note.statements],
+    )
+
+    asthma_vs = set(cfg("icd10cm_subset")["asthma_value_set"])
+    accepted = [d for d in note.diagnoses if d.status == "accepted"]
+    primary_dx = next((d for d in accepted if d.icd10 in asthma_vs), accepted[0] if accepted else None)
+    primary_code = primary_dx.icd10 if primary_dx else None
+    code_set = cfg("icd10cm_subset")["code_set"]
+
+    con.execute(
+        "DELETE FROM diagnosis WHERE note_id = ? AND note_version = ?",
+        (note.note_id, note.version),
+    )
+    diag_rows = []
+    for dx in note.diagnoses:
+        dx_sources = set(dx.source_ids)
+        stmt_ids = [st.statement_id for st in note.statements if dx_sources & set(st.source_ids)]
+        is_primary = 1 if (primary_code is not None and dx.icd10 == primary_code) else 0
+        diag_rows.append((
+            note.encounter_id, note.note_id, note.version, dx.icd10, code_set,
+            is_primary, dx.certainty, dx.status, json.dumps(stmt_ids),
+        ))
+    con.executemany(
+        "INSERT INTO diagnosis (encounter_id, note_id, note_version, icd10_code, code_set, "
+        "is_primary, certainty, status, source_statement_ids_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        diag_rows,
+    )
+    con.commit()
 
 
 def draft_note(con: sqlite3.Connection, referral: CareGapReferral, encounter_id: str,
                segments: list[TranscriptSegment], llm) -> SoapNote:
     """Build input, call llm.generate(NOTE_SYSTEM_PROMPT, input, NoteDraft, NOTE_PROMPT_VERSION),
     verify it, save note / note_statement / diagnosis rows, and return the SoapNote."""
-    raise NotImplementedError("T06")
+    enc = con.execute(
+        "SELECT started_at FROM encounter WHERE encounter_id = ?", (encounter_id,)
+    ).fetchone()
+    if enc is None:
+        raise ValueError(f"Encounter not found: {encounter_id}")
+    service_date = date.fromisoformat(enc["started_at"][:10])
+    facts = chart_facts(con, referral.patient_id, service_date)
+    user_prompt = build_note_input(segments, facts, service_date)
+    draft = llm.generate(NOTE_SYSTEM_PROMPT, user_prompt, NoteDraft, NOTE_PROMPT_VERSION)
+    note = verify_note(
+        draft, segments, facts, f"note-{encounter_id}", encounter_id, service_date, llm.model,
+    )
+    _save_note(con, note)
+    return note
 
 
 def build_claim_packet(con: sqlite3.Connection, referral: CareGapReferral, note: SoapNote,
