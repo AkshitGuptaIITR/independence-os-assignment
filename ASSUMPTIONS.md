@@ -68,7 +68,9 @@ Last updated: 2026-12-17
 
 ### A4. Sending synthetic data to a hosted LLM
 
-**Decision.** Allowed. Only Synthea output and our own synthetic transcripts are ever sent. No real patient data exists anywhere in this repository.
+**Decision.** Allowed. The application uses **Google Gemini** through the `google-genai` SDK. The key is read from `.env` (`GEMINI_API_KEY`); the model is set with `GEMINI_MODEL`. Only Synthea output and our own synthetic transcripts are ever sent. No real patient data exists anywhere in this repository.
+
+**Tooling.** Python dependencies are managed with **uv** (`pyproject.toml`, `uv.lock`); every command runs through `uv run`. The code is written with Antigravity as the coding agent and Claude Code for design and review; the README states both.
 
 **What the system does.**
 - The model name and version are recorded in the README and saved with every LLM response.

@@ -21,3 +21,6 @@ data/synthea_raw/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Generated run output (demo database, artifacts)
+runs/

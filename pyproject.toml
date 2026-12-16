@@ -1,0 +1,20 @@
+[project]
+name = "asthma-flow"
+version = "0.1.0"
+description = "Asthma follow-up from care gap to claim: Guardian, Scribe and RCM agents (synthetic data only)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "google-genai",
+    "pydantic>=2",
+    "pyyaml",
+]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.uv]
+package = false   # run from the repo root: uv run python -m asthma_flow ...
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
