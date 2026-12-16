@@ -1,0 +1,23 @@
+# Personal Claude Code settings: local to each machine, not project content
+.claude/settings.local.json
+
+# Secrets (API keys). Commit a .env.example with empty values instead.
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Synthea: the cloned generator and its full output stay local.
+# Only the small patient subset the demo uses is committed (under data/).
+synthea/
+data/synthea_raw/
+
+# OS files
+.DS_Store
+Thumbs.db
