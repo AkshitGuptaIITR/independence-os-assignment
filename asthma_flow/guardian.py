@@ -298,6 +298,25 @@ def find_gaps(con: sqlite3.Connection, as_of: date) -> list[CareGapReferral]:
     return referrals
 
 
+def _outcome_failures(gap: CareGapReferral, outcome: VisitOutcome,
+                      measure: dict, asthma_vs: set[str]) -> tuple[list[str], list[str]]:
+    """Return (failure_reasons, matching_asthma_codes) for a VisitOutcome."""
+    failures: list[str] = []
+    if not outcome.note_approved:
+        failures.append("note not approved")
+    days = (outcome.visit_date - gap.episode_date).days
+    if days == 0:
+        failures.append("follow-up on the same day as the episode does not count")
+    elif days > measure["followup_days"] or days < 0:
+        failures.append("follow-up outside the 30-day window")
+    if outcome.encounter_class not in set(measure["followup_classes"]) or outcome.place_of_service == "20":
+        failures.append("urgent care or non-qualifying visit type does not count")
+    matching_asthma = [c for c in outcome.confirmed_icd10 if c in asthma_vs]
+    if not matching_asthma:
+        failures.append("no confirmed asthma diagnosis on the approved note")
+    return failures, matching_asthma
+
+
 def apply_outcome(con: sqlite3.Connection, gap_id: str,
                   outcome: VisitOutcome | None = None,
                   claim: ClaimResult | None = None) -> CareGapReferral:
@@ -310,4 +329,57 @@ def apply_outcome(con: sqlite3.Connection, gap_id: str,
     - A ClaimResult only sets claim_status. It never changes status or numerator_met.
     - Every change bumps version, saves referral_json and logs a workflow_event.
     """
-    raise NotImplementedError("T10")
+    row = con.execute("SELECT referral_json FROM care_gap WHERE gap_id = ?", (gap_id,)).fetchone()
+    if row is None:
+        raise ValueError(f"Care gap not found: {gap_id}")
+    stored = CareGapReferral.model_validate_json(row["referral_json"])
+    updated = stored.model_copy(deep=True)
+
+    fail_reasons: list[str] = []
+    if outcome is not None:
+        m = cfg("measure_aaf_e")
+        asthma_vs = set(cfg("icd10cm_subset")["asthma_value_set"])
+        fail_reasons, matching_asthma = _outcome_failures(updated, outcome, m, asthma_vs)
+        if fail_reasons:
+            for r in fail_reasons:
+                if r not in updated.reasons:
+                    updated.reasons.append(r)
+        else:
+            updated.status = "FOLLOWUP_COMPLETED"
+            updated.numerator_met = (updated.measure_state == "ELIGIBLE")
+            note_ref = f"{outcome.note_id} v{outcome.note_version}"
+            detail = "confirmed " + ", ".join(matching_asthma)
+            if not any(e.kind == "note" and e.ref == note_ref and e.detail == detail
+                       for e in updated.evidence):
+                updated.evidence.append(Evidence(kind="note", ref=note_ref, detail=detail))
+
+    if claim is not None:
+        updated.claim_status = claim.claim_status
+
+    if updated == stored:
+        return stored
+
+    updated.version = stored.version + 1
+    con.execute(
+        "UPDATE care_gap SET status = ?, measure_state = ?, numerator_met = ?, "
+        "claim_status = ?, referral_json = ?, version = ? WHERE gap_id = ?",
+        (
+            updated.status,
+            updated.measure_state,
+            int(updated.numerator_met),
+            updated.claim_status,
+            updated.model_dump_json(),
+            updated.version,
+            gap_id,
+        ),
+    )
+    con.commit()
+
+    if fail_reasons:
+        reason = "; ".join(fail_reasons)
+    elif outcome is not None and updated.status != stored.status:
+        reason = "follow-up completed"
+    else:
+        reason = "claim status"
+    store.log_event(con, "care_gap", gap_id, stored.status, updated.status, reason)
+    return updated

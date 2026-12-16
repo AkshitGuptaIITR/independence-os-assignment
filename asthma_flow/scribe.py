@@ -595,4 +595,32 @@ def build_claim_packet(con: sqlite3.Connection, referral: CareGapReferral, note:
 def visit_outcome(con: sqlite3.Connection, referral: CareGapReferral, note: SoapNote,
                   encounter_id: str) -> VisitOutcome:
     """The clinical result for Guardian, built from the encounter and the approved note."""
-    raise NotImplementedError("T10")
+    enc = con.execute(
+        "SELECT started_at, encounter_type, place_of_service FROM encounter WHERE encounter_id = ?",
+        (encounter_id,),
+    ).fetchone()
+    if enc is None:
+        raise ValueError(f"Encounter not found: {encounter_id}")
+
+    visit_date = date.fromisoformat(enc["started_at"][:10])
+    place_of_service = enc["place_of_service"] or cfg("clinic")["default_place_of_service"]
+    confirmed = [d for d in note.diagnoses if d.status == "accepted" and d.certainty == "confirmed"]
+    confirmed_icd10 = [d.icd10 for d in confirmed]
+    dx_sources = {sid for d in confirmed for sid in d.source_ids}
+    evidence_statement_ids = [
+        st.statement_id for st in note.statements
+        if st.section == "A" and (dx_sources & set(st.source_ids))
+    ]
+
+    return VisitOutcome(
+        gap_id=referral.gap_id,
+        encounter_id=encounter_id,
+        visit_date=visit_date,
+        encounter_class=enc["encounter_type"],
+        place_of_service=place_of_service,
+        note_id=note.note_id,
+        note_version=note.version,
+        note_approved=(note.status == "APPROVED"),
+        confirmed_icd10=confirmed_icd10,
+        evidence_statement_ids=evidence_statement_ids,
+    )
