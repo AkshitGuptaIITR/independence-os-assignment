@@ -1,0 +1,39 @@
+# Small ICD-10-CM subset the prototype may put on a claim.
+# Titles are the public ICD-10-CM descriptions, transcribed from the CMS/CDC FY2026 code
+# files (effective 2025-10-01). No change to these codes is known for FY2027
+# (effective 2026-10-01). Check against the official files before any real use.
+# Any code NOT in this table is blocked from a claim packet (ASSUMPTIONS.md B4).
+code_set: ICD-10-CM
+valid_from: "2025-10-01"     # earliest date of service this table is valid for
+asthma_value_set: [J45.20, J45.21, J45.22, J45.30, J45.31, J45.32, J45.40, J45.41, J45.42,
+                   J45.50, J45.51, J45.52, J45.901, J45.902, J45.909, J45.990, J45.991, J45.998]
+codes:
+  J45.20: Mild intermittent asthma, uncomplicated
+  J45.21: Mild intermittent asthma with (acute) exacerbation
+  J45.22: Mild intermittent asthma with status asthmaticus
+  J45.30: Mild persistent asthma, uncomplicated
+  J45.31: Mild persistent asthma with (acute) exacerbation
+  J45.32: Mild persistent asthma with status asthmaticus
+  J45.40: Moderate persistent asthma, uncomplicated
+  J45.41: Moderate persistent asthma with (acute) exacerbation
+  J45.42: Moderate persistent asthma with status asthmaticus
+  J45.50: Severe persistent asthma, uncomplicated
+  J45.51: Severe persistent asthma with (acute) exacerbation
+  J45.52: Severe persistent asthma with status asthmaticus
+  J45.901: Unspecified asthma with (acute) exacerbation
+  J45.902: Unspecified asthma with status asthmaticus
+  J45.909: Unspecified asthma, uncomplicated
+  J45.990: Exercise induced bronchospasm
+  J45.991: Cough variant asthma
+  J45.998: Other asthma
+  R05.1: Acute cough
+  R05.9: Cough, unspecified
+  R06.2: Wheezing
+  J06.9: Acute upper respiratory infection, unspecified
+  J20.9: Acute bronchitis, unspecified
+  J18.9: Pneumonia, unspecified organism
+  J30.2: Other seasonal allergic rhinitis
+  J30.81: Allergic rhinitis due to animal (cat) (dog) hair and dander
+  J30.9: Allergic rhinitis, unspecified
+  L20.9: Atopic dermatitis, unspecified
+  Z77.22: Contact with and (suspected) exposure to environmental tobacco smoke (acute) (chronic)

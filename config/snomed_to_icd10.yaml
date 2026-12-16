@@ -1,0 +1,9 @@
+# Synthea records conditions in SNOMED CT. This small, hand-made map is used ONLY to
+# describe chart history and to recognise asthma episodes for Guardian. It never puts a
+# code on a claim: claim diagnoses come only from the clinician-approved note
+# (ASSUMPTIONS.md B4). Severity is never inferred: childhood asthma maps to "unspecified".
+"233678006": {icd10: J45.909, label: Childhood asthma}
+"195967001": {icd10: J45.909, label: Asthma}
+"367498001": {icd10: J30.2, label: Seasonal allergic rhinitis}
+"24079001": {icd10: L20.9, label: Atopic dermatitis}
+"10509002": {icd10: J20.9, label: Acute bronchitis}

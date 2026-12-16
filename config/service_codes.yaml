@@ -1,0 +1,31 @@
+# Service codes the mock payer accepts. CPT is owned by the AMA: only code numbers are
+# kept, with our own short labels and no AMA descriptors (ASSUMPTIONS.md B5).
+# The system never chooses the office-visit level; the clinician does at approval.
+codes:
+  "99212": {label: "Established patient office visit, level 2", kind: em}
+  "99213": {label: "Established patient office visit, level 3", kind: em}
+  "99214": {label: "Established patient office visit, level 4", kind: em}
+  "99215": {label: "Established patient office visit, level 5", kind: em}
+  "99495": {label: "Transitional care management, moderate complexity", kind: tcm}
+  "99496": {label: "Transitional care management, high complexity", kind: tcm}
+  "94664": {label: "Inhaler technique demonstration and evaluation", kind: procedure,
+            plan_keywords: ["inhaler technique", "spacer", "show me how", "demonstrat"]}
+  "94010": {label: "Spirometry", kind: procedure, plan_keywords: ["spirometry"]}
+modifiers:
+  "25": Significant, separately identifiable office visit on the same day as a procedure
+  "95": Synchronous telehealth service
+place_of_service:
+  "11": Office
+  "10": Telehealth provided in patient's home
+  "02": Telehealth provided other than in patient's home
+  "20": Urgent care facility
+  "21": Inpatient hospital
+  "23": Emergency room, hospital
+encounter_class_to_pos:      # used when loading Synthea encounters
+  ambulatory: "11"
+  outpatient: "11"
+  wellness: "11"
+  virtual: "10"
+  urgentcare: "20"
+  emergency: "23"
+  inpatient: "21"

@@ -1,0 +1,19 @@
+# MOCK payer. Every value here is invented for the prototype and is NOT any real payer's
+# rule or fee (ASSUMPTIONS.md A1, B7).
+payer_id: MOCK-QHP-01
+name: Demo Marketplace Plan (synthetic)
+product_line: Exchange
+state: null                       # no state-specific rules modelled (A2)
+subscriber_relationship: child    # the parent is the subscriber; the patient is a dependent
+timely_filing_days: 180
+prior_auth_required_codes: []     # no authorization for an office follow-up
+telehealth_place_of_service: ["02", "10"]
+telehealth_modifier: "95"
+pending_polls_before_final: 1     # first status check returns PENDING, then final
+fee_schedule:                     # mock allowed amounts, USD
+  "99212": 60.00
+  "99213": 95.00
+  "99214": 135.00
+  "99215": 190.00
+  "94664": 20.00
+  "94010": 35.00

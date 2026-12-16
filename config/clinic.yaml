@@ -1,0 +1,6 @@
+# The one synthetic clinic in the prototype (ASSUMPTIONS.md B10).
+# NPIs starting with 9 are synthetic: real NPIs start with 1 or 2. Both below pass the NPI check digit.
+name: Demo Pediatric Clinic (synthetic)
+billing_npi: "9999900019"
+default_place_of_service: "11"
+simulated_approver_id: "SIMULATED-CLINICIAN"

@@ -1,0 +1,22 @@
+# AAF-E parameters used by Guardian. Sources and caveats: ASSUMPTIONS.md B1.
+measure_id: AAF-E
+name: Follow-Up After Acute and Urgent Care Visits for Asthma
+steward: NCQA
+spec_source: >-
+  NCQA HEDIS MY2026 (public-comment draft pp. 11-14 plus NCQA post-comment changes);
+  CMS 2027 QRS Measure Technical Specifications (Exchange product line)
+measurement_year: 2026
+product_line: Exchange
+qrs_status: collected for the 2027 ratings year; not scored before the 2028 ratings year
+age_min: 5
+age_max: 64
+age_strata: [[5, 11], [12, 17], [18, 50], [51, 64]]   # from the public draft (assumed unchanged)
+event_window: ["2026-01-01", "2026-12-01"]            # episode dates that count
+followup_days: 30           # follow-up on day 1..30 after the episode; same day does not count
+episode_classes: [emergency, urgentcare, inpatient]
+followup_classes: [ambulatory, outpatient, wellness, virtual]   # urgent care never counts
+exclusions:
+  cystic_fibrosis_snomed: ["190905008"]   # also matched by description containing "cystic fibrosis"
+  hospice_class: hospice                  # any hospice encounter in the measurement year
+  death_in_year: true
+clinical_target_days: 7     # MOCK clinic protocol, not a clinical recommendation (ASSUMPTIONS.md B3)
