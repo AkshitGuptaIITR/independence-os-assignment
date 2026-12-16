@@ -3,6 +3,7 @@
 Task T02 (connect, load_ehr, age_on, log_event, send_message) and T12 (apply_overrides,
 load_transcript). Schema: asthma_flow/schema.sql (do not change).
 """
+import csv
 import hashlib
 import json
 import sqlite3
@@ -17,9 +18,23 @@ from .contracts import TranscriptSegment
 SCHEMA_FILE = Path(__file__).with_name("schema.sql")
 
 
+def _null(value: str) -> str | None:
+    """Convert an empty CSV field to None."""
+    return value if value != "" else None
+
+
+def _read_csv(path: Path) -> list[dict[str, str]]:
+    """Read a UTF-8 CSV file into a list of row dicts."""
+    with path.open("r", encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
 def connect(path: str | Path = ":memory:") -> sqlite3.Connection:
     """Open SQLite at `path`, set row_factory = sqlite3.Row, and create all tables from schema.sql."""
-    raise NotImplementedError("T02")
+    con = sqlite3.connect(str(path))
+    con.row_factory = sqlite3.Row
+    con.executescript(SCHEMA_FILE.read_text(encoding="utf-8"))
+    return con
 
 
 def load_ehr(con: sqlite3.Connection, subset_dir: Path = SUBSET) -> dict[str, int]:
@@ -35,18 +50,115 @@ def load_ehr(con: sqlite3.Connection, subset_dir: Path = SUBSET) -> dict[str, in
       subscriber_name = "Synthetic guardian of <given> <family>"; source_note records the
       original Synthea payer id. coverage_id = "<patient_id>:<START_DATE>".
     """
-    raise NotImplementedError("T02")
+    pos_map = cfg("service_codes")["encounter_class_to_pos"]
+    payer = cfg("payer_mock_qhp")
+
+    patients = _read_csv(subset_dir / "patients.csv")
+    patient_names = {r["Id"]: (r["FIRST"], r["LAST"]) for r in patients}
+    con.executemany(
+        "INSERT INTO patient (patient_id, given_name, family_name, birth_date, sex, death_date) "
+        "VALUES (?, ?, ?, ?, ?, ?)",
+        [(r["Id"], _null(r["FIRST"]), _null(r["LAST"]), r["BIRTHDATE"],
+          _null(r["GENDER"]), _null(r["DEATHDATE"])) for r in patients],
+    )
+
+    organizations = _read_csv(subset_dir / "organizations.csv")
+    con.executemany(
+        "INSERT INTO organization (organization_id, name, npi) VALUES (?, ?, ?)",
+        [(r["Id"], _null(r["NAME"]), _null(r["NPI"])) for r in organizations],
+    )
+
+    providers = _read_csv(subset_dir / "providers.csv")
+    con.executemany(
+        "INSERT INTO provider (provider_id, name, npi, specialty, organization_id) "
+        "VALUES (?, ?, ?, ?, ?)",
+        [(r["Id"], _null(r["NAME"]), _null(r["NPI"]), _null(r["SPECIALITY"]),
+          _null(r["ORGANIZATION"])) for r in providers],
+    )
+
+    encounters = _read_csv(subset_dir / "encounters.csv")
+    con.executemany(
+        "INSERT INTO encounter (encounter_id, patient_id, encounter_type, started_at, ended_at, "
+        "provider_id, organization_id, reason_system, reason_code, reason_text, description, "
+        "place_of_service) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        [(r["Id"], r["PATIENT"], r["ENCOUNTERCLASS"], r["START"], _null(r["STOP"]),
+          _null(r["PROVIDER"]), _null(r["ORGANIZATION"]),
+          "SNOMED" if r["REASONCODE"] else None, _null(r["REASONCODE"]),
+          _null(r["REASONDESCRIPTION"]), _null(r["DESCRIPTION"]),
+          pos_map.get(r["ENCOUNTERCLASS"])) for r in encounters],
+    )
+
+    conditions = _read_csv(subset_dir / "conditions.csv")
+    con.executemany(
+        "INSERT INTO condition (patient_id, encounter_id, code_system, code, description, "
+        "onset, abatement) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        [(r["PATIENT"], _null(r["ENCOUNTER"]), _null(r["SYSTEM"]), _null(r["CODE"]),
+          _null(r["DESCRIPTION"]), _null(r["START"]), _null(r["STOP"])) for r in conditions],
+    )
+
+    medications = _read_csv(subset_dir / "medications.csv")
+    con.executemany(
+        "INSERT INTO medication (patient_id, encounter_id, code_system, code, description, "
+        "start, stop) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        [(r["PATIENT"], _null(r["ENCOUNTER"]), "RxNorm", _null(r["CODE"]),
+          _null(r["DESCRIPTION"]), _null(r["START"]), _null(r["STOP"])) for r in medications],
+    )
+
+    allergies = _read_csv(subset_dir / "allergies.csv")
+    con.executemany(
+        "INSERT INTO allergy (patient_id, code, description, start, stop) VALUES (?, ?, ?, ?, ?)",
+        [(r["PATIENT"], _null(r["CODE"]), _null(r["DESCRIPTION"]),
+          _null(r["START"]), _null(r["STOP"])) for r in allergies],
+    )
+
+    transitions = _read_csv(subset_dir / "payer_transitions.csv")
+    coverage_rows = []
+    for r in transitions:
+        pid = r["PATIENT"]
+        given, family = patient_names.get(pid, ("", ""))
+        sub_name = f"Synthetic guardian of {given} {family}".strip()
+        period_start = r["START_DATE"][:10]
+        period_end = r["END_DATE"][:10] if r["END_DATE"] else None
+        source_note = f"synthea_payer:{r['PAYER']}" if r["PAYER"] else None
+        coverage_rows.append((
+            f"{pid}:{r['START_DATE']}", pid, payer["payer_id"], payer["name"],
+            _null(r["MEMBERID"]), payer["subscriber_relationship"], sub_name,
+            period_start, period_end, source_note,
+        ))
+    con.executemany(
+        "INSERT INTO coverage (coverage_id, patient_id, payer_id, payer_name, member_id, "
+        "subscriber_relationship, subscriber_name, period_start, period_end, source_note) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        coverage_rows,
+    )
+
+    con.commit()
+    return {
+        "patient": len(patients),
+        "organization": len(organizations),
+        "provider": len(providers),
+        "encounter": len(encounters),
+        "condition": len(conditions),
+        "medication": len(medications),
+        "allergy": len(allergies),
+        "coverage": len(transitions),
+    }
 
 
 def age_on(birth_date: date, on: date) -> int:
     """Whole years of age on `on` (birthday not yet reached that year -> one less)."""
-    raise NotImplementedError("T02")
+    return on.year - birth_date.year - ((on.month, on.day) < (birth_date.month, birth_date.day))
 
 
 def log_event(con: sqlite3.Connection, entity: str, entity_id: str,
               from_status: str | None, to_status: str, reason: str) -> None:
     """Append one row to workflow_event (the audit trail)."""
-    raise NotImplementedError("T02")
+    con.execute(
+        "INSERT INTO workflow_event (entity, entity_id, from_status, to_status, reason) "
+        "VALUES (?, ?, ?, ?, ?)",
+        (entity, entity_id, from_status, to_status, reason),
+    )
+    con.commit()
 
 
 def message_id_for(message_type: str, payload: BaseModel) -> str:
@@ -62,7 +174,15 @@ def send_message(con: sqlite3.Connection, message_type: str, sender: str, recipi
     Uses message_id_for(); if that id already exists, insert nothing and return is_new=False.
     This is how duplicate deliveries are ignored.
     """
-    raise NotImplementedError("T02")
+    msg_id = message_id_for(message_type, payload)
+    cur = con.execute(
+        "INSERT OR IGNORE INTO agent_message "
+        "(message_id, message_type, sender, recipient, correlation_id, payload_json) "
+        "VALUES (?, ?, ?, ?, ?, ?)",
+        (msg_id, message_type, sender, recipient, correlation_id, payload.model_dump_json()),
+    )
+    con.commit()
+    return msg_id, cur.rowcount == 1
 
 
 def apply_overrides(con: sqlite3.Connection, visit: dict) -> None:
