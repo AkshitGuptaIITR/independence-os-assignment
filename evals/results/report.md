@@ -72,6 +72,34 @@
 | v19 | hard | 7 | 0 | 1 | 1 | False | 4/4 |
 | v20 | hard | 10 | 0 | 1 | 0 | False | 4/4 |
 
+## Per-Agent Trace
+
+| Step | Agent | PASS | FAIL | SKIPPED | Origin |
+|---|---|---|---|---|---|
+| guardian.find_gaps | Guardian | 20 | 0 | 0 | 0 |
+| scribe.draft | Scribe | 11 | 9 | 0 | 9 |
+| scribe.verify_note | Scribe | 19 | 1 | 0 | 0 |
+| scribe.build_claim_packet | Scribe | 20 | 0 | 0 | 0 |
+| rcm.precheck | RCM | 19 | 1 | 0 | 0 |
+| clinician.approval | Clinician | 20 | 0 | 0 | 0 |
+| rcm.submit | RCM | 19 | 1 | 0 | 0 |
+| messages | All | 20 | 0 | 0 | 0 |
+| guardian.apply_outcome | Guardian | 19 | 1 | 0 | 0 |
+
+**LLM:** model errors 11, caught by the verifier 0, let through 11 (trap=0, bad_source=0, wrong_speaker=1, extra_code=0, missed_fact=9, missing_code=1)
+
+### Failure Chains (9)
+
+- v01: scribe.draft | f02 missed_fact; f10 missed_fact
+- v04: scribe.draft → rcm.precheck → rcm.submit → guardian.apply_outcome | missing_code J45.909 | R01 fired; R10 fired | claim_status: expected 'PAID', got 'VALIDATION_FAILED' | gap_status_after: expected 'FOLLOWUP_COMPLETED', got 'OPEN'
+- v07: scribe.draft | f01 missed_fact
+- v10: scribe.draft | f01 missed_fact
+- v14: scribe.draft | f01 missed_fact
+- v15: scribe.draft | f01 missed_fact
+- v18: scribe.draft | f01 missed_fact
+- v19: scribe.draft → scribe.verify_note | f02 wrong_speaker (expected parent, got child); f06 missed_fact | let through: f02 wrong_speaker (expected parent, got child)
+- v20: scribe.draft | f01 missed_fact
+
 ## Workflow Mismatches (2)
 
 - **v04**: gap_status_after: expected 'FOLLOWUP_COMPLETED', got 'OPEN'

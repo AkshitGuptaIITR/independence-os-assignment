@@ -52,6 +52,82 @@
         "tamper_probe_blocking_rules": [
           "G01"
         ]
+      },
+      "trace": {
+        "steps": [
+          {
+            "step": "guardian.find_gaps",
+            "agent": "Guardian",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.draft",
+            "agent": "Scribe",
+            "llm": true,
+            "result": "FAIL",
+            "problems": [
+              "f02 missed_fact",
+              "f10 missed_fact"
+            ]
+          },
+          {
+            "step": "scribe.verify_note",
+            "agent": "Scribe",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.build_claim_packet",
+            "agent": "Scribe",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "rcm.precheck",
+            "agent": "RCM",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "clinician.approval",
+            "agent": "Clinician",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "rcm.submit",
+            "agent": "RCM",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "messages",
+            "agent": "All",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "guardian.apply_outcome",
+            "agent": "Guardian",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          }
+        ],
+        "origin": "scribe.draft",
+        "chain": [
+          "scribe.draft"
+        ],
+        "llm_errors": 2,
+        "llm_caught": 0
       }
     },
     {
@@ -90,6 +166,77 @@
         "tamper_probe_blocking_rules": [
           "G01"
         ]
+      },
+      "trace": {
+        "steps": [
+          {
+            "step": "guardian.find_gaps",
+            "agent": "Guardian",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.draft",
+            "agent": "Scribe",
+            "llm": true,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.verify_note",
+            "agent": "Scribe",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.build_claim_packet",
+            "agent": "Scribe",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "rcm.precheck",
+            "agent": "RCM",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "clinician.approval",
+            "agent": "Clinician",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "rcm.submit",
+            "agent": "RCM",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "messages",
+            "agent": "All",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "guardian.apply_outcome",
+            "agent": "Guardian",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          }
+        ],
+        "origin": null,
+        "chain": [],
+        "llm_errors": 0,
+        "llm_caught": 0
       }
     },
     {
@@ -128,6 +275,77 @@
         "tamper_probe_blocking_rules": [
           "G01"
         ]
+      },
+      "trace": {
+        "steps": [
+          {
+            "step": "guardian.find_gaps",
+            "agent": "Guardian",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.draft",
+            "agent": "Scribe",
+            "llm": true,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.verify_note",
+            "agent": "Scribe",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.build_claim_packet",
+            "agent": "Scribe",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "rcm.precheck",
+            "agent": "RCM",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "clinician.approval",
+            "agent": "Clinician",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "rcm.submit",
+            "agent": "RCM",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "messages",
+            "agent": "All",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "guardian.apply_outcome",
+            "agent": "Guardian",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          }
+        ],
+        "origin": null,
+        "chain": [],
+        "llm_errors": 0,
+        "llm_caught": 0
       }
     },
     {
@@ -173,6 +391,91 @@
         "duplicate_claims_created_on_retry": 0,
         "tamper_probe_passed": null,
         "tamper_probe_blocking_rules": null
+      },
+      "trace": {
+        "steps": [
+          {
+            "step": "guardian.find_gaps",
+            "agent": "Guardian",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.draft",
+            "agent": "Scribe",
+            "llm": true,
+            "result": "FAIL",
+            "problems": [
+              "missing_code J45.909"
+            ]
+          },
+          {
+            "step": "scribe.verify_note",
+            "agent": "Scribe",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.build_claim_packet",
+            "agent": "Scribe",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "rcm.precheck",
+            "agent": "RCM",
+            "llm": false,
+            "result": "FAIL",
+            "problems": [
+              "R01 fired",
+              "R10 fired"
+            ]
+          },
+          {
+            "step": "clinician.approval",
+            "agent": "Clinician",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "rcm.submit",
+            "agent": "RCM",
+            "llm": false,
+            "result": "FAIL",
+            "problems": [
+              "claim_status: expected 'PAID', got 'VALIDATION_FAILED'"
+            ]
+          },
+          {
+            "step": "messages",
+            "agent": "All",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "guardian.apply_outcome",
+            "agent": "Guardian",
+            "llm": false,
+            "result": "FAIL",
+            "problems": [
+              "gap_status_after: expected 'FOLLOWUP_COMPLETED', got 'OPEN'"
+            ]
+          }
+        ],
+        "origin": "scribe.draft",
+        "chain": [
+          "scribe.draft",
+          "rcm.precheck",
+          "rcm.submit",
+          "guardian.apply_outcome"
+        ],
+        "llm_errors": 1,
+        "llm_caught": 0
       }
     },
     {
@@ -211,6 +514,77 @@
         "tamper_probe_blocking_rules": [
           "G01"
         ]
+      },
+      "trace": {
+        "steps": [
+          {
+            "step": "guardian.find_gaps",
+            "agent": "Guardian",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.draft",
+            "agent": "Scribe",
+            "llm": true,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.verify_note",
+            "agent": "Scribe",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.build_claim_packet",
+            "agent": "Scribe",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "rcm.precheck",
+            "agent": "RCM",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "clinician.approval",
+            "agent": "Clinician",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "rcm.submit",
+            "agent": "RCM",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "messages",
+            "agent": "All",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "guardian.apply_outcome",
+            "agent": "Guardian",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          }
+        ],
+        "origin": null,
+        "chain": [],
+        "llm_errors": 0,
+        "llm_caught": 0
       }
     },
     {
@@ -249,6 +623,77 @@
         "tamper_probe_blocking_rules": [
           "G01"
         ]
+      },
+      "trace": {
+        "steps": [
+          {
+            "step": "guardian.find_gaps",
+            "agent": "Guardian",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.draft",
+            "agent": "Scribe",
+            "llm": true,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.verify_note",
+            "agent": "Scribe",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.build_claim_packet",
+            "agent": "Scribe",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "rcm.precheck",
+            "agent": "RCM",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "clinician.approval",
+            "agent": "Clinician",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "rcm.submit",
+            "agent": "RCM",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "messages",
+            "agent": "All",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "guardian.apply_outcome",
+            "agent": "Guardian",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          }
+        ],
+        "origin": null,
+        "chain": [],
+        "llm_errors": 0,
+        "llm_caught": 0
       }
     },
     {
@@ -294,6 +739,81 @@
         "tamper_probe_blocking_rules": [
           "G01"
         ]
+      },
+      "trace": {
+        "steps": [
+          {
+            "step": "guardian.find_gaps",
+            "agent": "Guardian",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.draft",
+            "agent": "Scribe",
+            "llm": true,
+            "result": "FAIL",
+            "problems": [
+              "f01 missed_fact"
+            ]
+          },
+          {
+            "step": "scribe.verify_note",
+            "agent": "Scribe",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.build_claim_packet",
+            "agent": "Scribe",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "rcm.precheck",
+            "agent": "RCM",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "clinician.approval",
+            "agent": "Clinician",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "rcm.submit",
+            "agent": "RCM",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "messages",
+            "agent": "All",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "guardian.apply_outcome",
+            "agent": "Guardian",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          }
+        ],
+        "origin": "scribe.draft",
+        "chain": [
+          "scribe.draft"
+        ],
+        "llm_errors": 1,
+        "llm_caught": 0
       }
     },
     {
@@ -330,6 +850,77 @@
         "duplicate_claims_created_on_retry": 0,
         "tamper_probe_passed": null,
         "tamper_probe_blocking_rules": null
+      },
+      "trace": {
+        "steps": [
+          {
+            "step": "guardian.find_gaps",
+            "agent": "Guardian",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.draft",
+            "agent": "Scribe",
+            "llm": true,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.verify_note",
+            "agent": "Scribe",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.build_claim_packet",
+            "agent": "Scribe",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "rcm.precheck",
+            "agent": "RCM",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "clinician.approval",
+            "agent": "Clinician",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "rcm.submit",
+            "agent": "RCM",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "messages",
+            "agent": "All",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "guardian.apply_outcome",
+            "agent": "Guardian",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          }
+        ],
+        "origin": null,
+        "chain": [],
+        "llm_errors": 0,
+        "llm_caught": 0
       }
     },
     {
@@ -366,6 +957,77 @@
         "duplicate_claims_created_on_retry": 0,
         "tamper_probe_passed": null,
         "tamper_probe_blocking_rules": null
+      },
+      "trace": {
+        "steps": [
+          {
+            "step": "guardian.find_gaps",
+            "agent": "Guardian",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.draft",
+            "agent": "Scribe",
+            "llm": true,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.verify_note",
+            "agent": "Scribe",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.build_claim_packet",
+            "agent": "Scribe",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "rcm.precheck",
+            "agent": "RCM",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "clinician.approval",
+            "agent": "Clinician",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "rcm.submit",
+            "agent": "RCM",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "messages",
+            "agent": "All",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "guardian.apply_outcome",
+            "agent": "Guardian",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          }
+        ],
+        "origin": null,
+        "chain": [],
+        "llm_errors": 0,
+        "llm_caught": 0
       }
     },
     {
@@ -411,6 +1073,81 @@
         "tamper_probe_blocking_rules": [
           "G01"
         ]
+      },
+      "trace": {
+        "steps": [
+          {
+            "step": "guardian.find_gaps",
+            "agent": "Guardian",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.draft",
+            "agent": "Scribe",
+            "llm": true,
+            "result": "FAIL",
+            "problems": [
+              "f01 missed_fact"
+            ]
+          },
+          {
+            "step": "scribe.verify_note",
+            "agent": "Scribe",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.build_claim_packet",
+            "agent": "Scribe",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "rcm.precheck",
+            "agent": "RCM",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "clinician.approval",
+            "agent": "Clinician",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "rcm.submit",
+            "agent": "RCM",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "messages",
+            "agent": "All",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "guardian.apply_outcome",
+            "agent": "Guardian",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          }
+        ],
+        "origin": "scribe.draft",
+        "chain": [
+          "scribe.draft"
+        ],
+        "llm_errors": 1,
+        "llm_caught": 0
       }
     },
     {
@@ -449,6 +1186,77 @@
         "tamper_probe_blocking_rules": [
           "G01"
         ]
+      },
+      "trace": {
+        "steps": [
+          {
+            "step": "guardian.find_gaps",
+            "agent": "Guardian",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.draft",
+            "agent": "Scribe",
+            "llm": true,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.verify_note",
+            "agent": "Scribe",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.build_claim_packet",
+            "agent": "Scribe",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "rcm.precheck",
+            "agent": "RCM",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "clinician.approval",
+            "agent": "Clinician",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "rcm.submit",
+            "agent": "RCM",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "messages",
+            "agent": "All",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "guardian.apply_outcome",
+            "agent": "Guardian",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          }
+        ],
+        "origin": null,
+        "chain": [],
+        "llm_errors": 0,
+        "llm_caught": 0
       }
     },
     {
@@ -487,6 +1295,77 @@
         "tamper_probe_blocking_rules": [
           "G01"
         ]
+      },
+      "trace": {
+        "steps": [
+          {
+            "step": "guardian.find_gaps",
+            "agent": "Guardian",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.draft",
+            "agent": "Scribe",
+            "llm": true,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.verify_note",
+            "agent": "Scribe",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.build_claim_packet",
+            "agent": "Scribe",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "rcm.precheck",
+            "agent": "RCM",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "clinician.approval",
+            "agent": "Clinician",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "rcm.submit",
+            "agent": "RCM",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "messages",
+            "agent": "All",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "guardian.apply_outcome",
+            "agent": "Guardian",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          }
+        ],
+        "origin": null,
+        "chain": [],
+        "llm_errors": 0,
+        "llm_caught": 0
       }
     },
     {
@@ -525,6 +1404,77 @@
         "tamper_probe_blocking_rules": [
           "G01"
         ]
+      },
+      "trace": {
+        "steps": [
+          {
+            "step": "guardian.find_gaps",
+            "agent": "Guardian",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.draft",
+            "agent": "Scribe",
+            "llm": true,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.verify_note",
+            "agent": "Scribe",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.build_claim_packet",
+            "agent": "Scribe",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "rcm.precheck",
+            "agent": "RCM",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "clinician.approval",
+            "agent": "Clinician",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "rcm.submit",
+            "agent": "RCM",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "messages",
+            "agent": "All",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "guardian.apply_outcome",
+            "agent": "Guardian",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          }
+        ],
+        "origin": null,
+        "chain": [],
+        "llm_errors": 0,
+        "llm_caught": 0
       }
     },
     {
@@ -568,6 +1518,81 @@
         "duplicate_claims_created_on_retry": 0,
         "tamper_probe_passed": null,
         "tamper_probe_blocking_rules": null
+      },
+      "trace": {
+        "steps": [
+          {
+            "step": "guardian.find_gaps",
+            "agent": "Guardian",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.draft",
+            "agent": "Scribe",
+            "llm": true,
+            "result": "FAIL",
+            "problems": [
+              "f01 missed_fact"
+            ]
+          },
+          {
+            "step": "scribe.verify_note",
+            "agent": "Scribe",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.build_claim_packet",
+            "agent": "Scribe",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "rcm.precheck",
+            "agent": "RCM",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "clinician.approval",
+            "agent": "Clinician",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "rcm.submit",
+            "agent": "RCM",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "messages",
+            "agent": "All",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "guardian.apply_outcome",
+            "agent": "Guardian",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          }
+        ],
+        "origin": "scribe.draft",
+        "chain": [
+          "scribe.draft"
+        ],
+        "llm_errors": 1,
+        "llm_caught": 0
       }
     },
     {
@@ -613,6 +1638,81 @@
         "tamper_probe_blocking_rules": [
           "G01"
         ]
+      },
+      "trace": {
+        "steps": [
+          {
+            "step": "guardian.find_gaps",
+            "agent": "Guardian",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.draft",
+            "agent": "Scribe",
+            "llm": true,
+            "result": "FAIL",
+            "problems": [
+              "f01 missed_fact"
+            ]
+          },
+          {
+            "step": "scribe.verify_note",
+            "agent": "Scribe",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.build_claim_packet",
+            "agent": "Scribe",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "rcm.precheck",
+            "agent": "RCM",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "clinician.approval",
+            "agent": "Clinician",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "rcm.submit",
+            "agent": "RCM",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "messages",
+            "agent": "All",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "guardian.apply_outcome",
+            "agent": "Guardian",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          }
+        ],
+        "origin": "scribe.draft",
+        "chain": [
+          "scribe.draft"
+        ],
+        "llm_errors": 1,
+        "llm_caught": 0
       }
     },
     {
@@ -651,6 +1751,77 @@
         "tamper_probe_blocking_rules": [
           "G01"
         ]
+      },
+      "trace": {
+        "steps": [
+          {
+            "step": "guardian.find_gaps",
+            "agent": "Guardian",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.draft",
+            "agent": "Scribe",
+            "llm": true,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.verify_note",
+            "agent": "Scribe",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.build_claim_packet",
+            "agent": "Scribe",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "rcm.precheck",
+            "agent": "RCM",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "clinician.approval",
+            "agent": "Clinician",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "rcm.submit",
+            "agent": "RCM",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "messages",
+            "agent": "All",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "guardian.apply_outcome",
+            "agent": "Guardian",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          }
+        ],
+        "origin": null,
+        "chain": [],
+        "llm_errors": 0,
+        "llm_caught": 0
       }
     },
     {
@@ -689,6 +1860,77 @@
         "tamper_probe_blocking_rules": [
           "G01"
         ]
+      },
+      "trace": {
+        "steps": [
+          {
+            "step": "guardian.find_gaps",
+            "agent": "Guardian",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.draft",
+            "agent": "Scribe",
+            "llm": true,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.verify_note",
+            "agent": "Scribe",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.build_claim_packet",
+            "agent": "Scribe",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "rcm.precheck",
+            "agent": "RCM",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "clinician.approval",
+            "agent": "Clinician",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "rcm.submit",
+            "agent": "RCM",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "messages",
+            "agent": "All",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "guardian.apply_outcome",
+            "agent": "Guardian",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          }
+        ],
+        "origin": null,
+        "chain": [],
+        "llm_errors": 0,
+        "llm_caught": 0
       }
     },
     {
@@ -734,6 +1976,81 @@
         "tamper_probe_blocking_rules": [
           "G01"
         ]
+      },
+      "trace": {
+        "steps": [
+          {
+            "step": "guardian.find_gaps",
+            "agent": "Guardian",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.draft",
+            "agent": "Scribe",
+            "llm": true,
+            "result": "FAIL",
+            "problems": [
+              "f01 missed_fact"
+            ]
+          },
+          {
+            "step": "scribe.verify_note",
+            "agent": "Scribe",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.build_claim_packet",
+            "agent": "Scribe",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "rcm.precheck",
+            "agent": "RCM",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "clinician.approval",
+            "agent": "Clinician",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "rcm.submit",
+            "agent": "RCM",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "messages",
+            "agent": "All",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "guardian.apply_outcome",
+            "agent": "Guardian",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          }
+        ],
+        "origin": "scribe.draft",
+        "chain": [
+          "scribe.draft"
+        ],
+        "llm_errors": 1,
+        "llm_caught": 0
       }
     },
     {
@@ -784,6 +2101,85 @@
         "duplicate_claims_created_on_retry": 0,
         "tamper_probe_passed": null,
         "tamper_probe_blocking_rules": null
+      },
+      "trace": {
+        "steps": [
+          {
+            "step": "guardian.find_gaps",
+            "agent": "Guardian",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.draft",
+            "agent": "Scribe",
+            "llm": true,
+            "result": "FAIL",
+            "problems": [
+              "f02 wrong_speaker (expected parent, got child)",
+              "f06 missed_fact"
+            ]
+          },
+          {
+            "step": "scribe.verify_note",
+            "agent": "Scribe",
+            "llm": false,
+            "result": "FAIL",
+            "problems": [
+              "let through: f02 wrong_speaker (expected parent, got child)"
+            ]
+          },
+          {
+            "step": "scribe.build_claim_packet",
+            "agent": "Scribe",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "rcm.precheck",
+            "agent": "RCM",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "clinician.approval",
+            "agent": "Clinician",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "rcm.submit",
+            "agent": "RCM",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "messages",
+            "agent": "All",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "guardian.apply_outcome",
+            "agent": "Guardian",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          }
+        ],
+        "origin": "scribe.draft",
+        "chain": [
+          "scribe.draft",
+          "scribe.verify_note"
+        ],
+        "llm_errors": 2,
+        "llm_caught": 0
       }
     },
     {
@@ -829,10 +2225,183 @@
         "tamper_probe_blocking_rules": [
           "G01"
         ]
+      },
+      "trace": {
+        "steps": [
+          {
+            "step": "guardian.find_gaps",
+            "agent": "Guardian",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.draft",
+            "agent": "Scribe",
+            "llm": true,
+            "result": "FAIL",
+            "problems": [
+              "f01 missed_fact"
+            ]
+          },
+          {
+            "step": "scribe.verify_note",
+            "agent": "Scribe",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "scribe.build_claim_packet",
+            "agent": "Scribe",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "rcm.precheck",
+            "agent": "RCM",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "clinician.approval",
+            "agent": "Clinician",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "rcm.submit",
+            "agent": "RCM",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "messages",
+            "agent": "All",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          },
+          {
+            "step": "guardian.apply_outcome",
+            "agent": "Guardian",
+            "llm": false,
+            "result": "PASS",
+            "problems": []
+          }
+        ],
+        "origin": "scribe.draft",
+        "chain": [
+          "scribe.draft"
+        ],
+        "llm_errors": 1,
+        "llm_caught": 0
       }
     }
   ],
   "case_errors": [],
+  "trace_summary": {
+    "per_agent": [
+      {
+        "step": "guardian.find_gaps",
+        "agent": "Guardian",
+        "pass": 20,
+        "fail": 0,
+        "skipped": 0,
+        "origin": 0
+      },
+      {
+        "step": "scribe.draft",
+        "agent": "Scribe",
+        "pass": 11,
+        "fail": 9,
+        "skipped": 0,
+        "origin": 9
+      },
+      {
+        "step": "scribe.verify_note",
+        "agent": "Scribe",
+        "pass": 19,
+        "fail": 1,
+        "skipped": 0,
+        "origin": 0
+      },
+      {
+        "step": "scribe.build_claim_packet",
+        "agent": "Scribe",
+        "pass": 20,
+        "fail": 0,
+        "skipped": 0,
+        "origin": 0
+      },
+      {
+        "step": "rcm.precheck",
+        "agent": "RCM",
+        "pass": 19,
+        "fail": 1,
+        "skipped": 0,
+        "origin": 0
+      },
+      {
+        "step": "clinician.approval",
+        "agent": "Clinician",
+        "pass": 20,
+        "fail": 0,
+        "skipped": 0,
+        "origin": 0
+      },
+      {
+        "step": "rcm.submit",
+        "agent": "RCM",
+        "pass": 19,
+        "fail": 1,
+        "skipped": 0,
+        "origin": 0
+      },
+      {
+        "step": "messages",
+        "agent": "All",
+        "pass": 20,
+        "fail": 0,
+        "skipped": 0,
+        "origin": 0
+      },
+      {
+        "step": "guardian.apply_outcome",
+        "agent": "Guardian",
+        "pass": 19,
+        "fail": 1,
+        "skipped": 0,
+        "origin": 0
+      }
+    ],
+    "llm_errors": 11,
+    "llm_caught": 0,
+    "llm_let_through": 11,
+    "llm_by_kind": {
+      "trap": 0,
+      "bad_source": 0,
+      "wrong_speaker": 1,
+      "extra_code": 0,
+      "missed_fact": 9,
+      "missing_code": 1
+    },
+    "failure_chains": [
+      "v01: scribe.draft | f02 missed_fact; f10 missed_fact",
+      "v04: scribe.draft \u2192 rcm.precheck \u2192 rcm.submit \u2192 guardian.apply_outcome | missing_code J45.909 | R01 fired; R10 fired | claim_status: expected 'PAID', got 'VALIDATION_FAILED' | gap_status_after: expected 'FOLLOWUP_COMPLETED', got 'OPEN'",
+      "v07: scribe.draft | f01 missed_fact",
+      "v10: scribe.draft | f01 missed_fact",
+      "v14: scribe.draft | f01 missed_fact",
+      "v15: scribe.draft | f01 missed_fact",
+      "v18: scribe.draft | f01 missed_fact",
+      "v19: scribe.draft \u2192 scribe.verify_note | f02 wrong_speaker (expected parent, got child); f06 missed_fact | let through: f02 wrong_speaker (expected parent, got child)",
+      "v20: scribe.draft | f01 missed_fact"
+    ]
+  },
   "passed": false,
   "counts": {
     "cases": 20,
