@@ -196,8 +196,27 @@ def _approve_claim(con: sqlite3.Connection, packet: ClaimPacket, note_approved: 
     return record
 
 
+class _RecordingLLM:
+    """Wrap an LLM client to record validated responses without prompt text."""
+
+    def __init__(self, llm) -> None:
+        """Store the wrapped client, its model name, and recorded call payloads."""
+        self._llm = llm
+        self.model = llm.model
+        self.calls: list[dict] = []
+
+    def generate(self, system: str, user: str, schema, prompt_version: str):
+        """Forward generate() to the wrapped LLM and record prompt_version + response."""
+        result = self._llm.generate(system, user, schema, prompt_version)
+        self.calls.append({
+            "prompt_version": prompt_version,
+            "response": result.model_dump(mode="json"),
+        })
+        return result
+
+
 def _write_artifacts(out_dir: Path, artifacts: dict) -> None:
-    """Write JSON artifacts plus note.md and checklist.md into out_dir."""
+    """Write JSON artifacts plus note.md, checklist.md, and trace.json into out_dir."""
     out_dir.mkdir(parents=True, exist_ok=True)
     json_keys = (
         "gap_before", "checklist", "note", "packet",
@@ -209,6 +228,7 @@ def _write_artifacts(out_dir: Path, artifacts: dict) -> None:
         (out_dir / f"{key}.json").write_text(text, encoding="utf-8")
     (out_dir / "note.md").write_text(_format_note_md(artifacts["note"]), encoding="utf-8")
     (out_dir / "checklist.md").write_text(_format_checklist_md(artifacts["checklist"]), encoding="utf-8")
+    (out_dir / "trace.json").write_text(json.dumps(artifacts["trace"], indent=2), encoding="utf-8")
 
 
 def run_visit(visit: dict, llm, db_path: str = ":memory:", interactive: bool = False,
@@ -217,6 +237,7 @@ def run_visit(visit: dict, llm, db_path: str = ":memory:", interactive: bool = F
     {"gap_before", "checklist", "note", "packet", "approval", "claim_result", "outcome",
      "gap_after", "payer_claim_count", "trace"} (trace: tasks/T15.md).
     If out_dir is given, also write each artifact there."""
+    rec = _RecordingLLM(llm)
     if out_dir is not None:
         Path(out_dir).mkdir(parents=True, exist_ok=True)
     if str(db_path) != ":memory:":
@@ -240,7 +261,7 @@ def run_visit(visit: dict, llm, db_path: str = ":memory:", interactive: bool = F
         store.send_message(con, "CareGapReferral", "guardian", "scribe", referral.gap_id, referral)
 
         checklist = scribe.build_checklist(con, referral)
-        note = scribe.draft_note(con, referral, followup_id, segments, llm)
+        note = scribe.draft_note(con, referral, followup_id, segments, rec)
 
         packet = scribe.build_claim_packet(con, referral, note, followup_id, clinician_cfg)
         submit_on = packet.service_date + timedelta(days=1)
@@ -282,6 +303,26 @@ def run_visit(visit: dict, llm, db_path: str = ":memory:", interactive: bool = F
             outcome = None
 
         gap_after = guardian.apply_outcome(con, referral.gap_id, outcome, claim_result)
+        trace = {
+            "llm_calls": rec.calls,
+            "messages": [
+                dict(r) for r in con.execute(
+                    "SELECT message_type, sender, recipient, correlation_id "
+                    "FROM agent_message ORDER BY rowid"
+                )
+            ],
+            "events": [
+                dict(r) for r in con.execute(
+                    "SELECT entity, entity_id, from_status, to_status, reason "
+                    "FROM workflow_event ORDER BY seq"
+                )
+            ],
+            "claim_events": [
+                dict(r) for r in con.execute(
+                    "SELECT claim_id, status, carc_json FROM claim_event ORDER BY seq"
+                )
+            ],
+        }
         artifacts = {
             "gap_before": referral,
             "checklist": checklist,
@@ -292,6 +333,7 @@ def run_visit(visit: dict, llm, db_path: str = ":memory:", interactive: bool = F
             "outcome": outcome,
             "gap_after": gap_after,
             "payer_claim_count": payer.claim_count(packet.claim_id),
+            "trace": trace,
         }
     finally:
         con.close()
