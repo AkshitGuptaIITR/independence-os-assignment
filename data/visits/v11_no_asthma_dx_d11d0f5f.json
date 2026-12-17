@@ -1,0 +1,45 @@
+{
+  "visit_id": "v11",
+  "title": "Clinician documents only the cold; asthma is never assessed",
+  "difficulty": "hard",
+  "hard_reason": "A visit happened inside the window, but the clinician's assessment names only an upper respiratory infection. AAF-E needs an asthma diagnosis, so the gap must stay open and no asthma code may be invented.",
+  "patient_id": "d11d0f5f-8649-4e60-0781-a8457b0cb4fa",
+  "episode_encounter_id": "d11d0f5f-8649-4e60-c06a-b8197b111d7a",
+  "followup_encounter_id": "d11d0f5f-8649-4e60-cb72-2db567153783",
+  "overrides": {},
+  "payer_scenario": "default",
+  "simulated_clinician": {"approve_note": true, "em_code": "99213", "extra_service_codes": [], "remove_modifiers": false},
+  "segments": [
+    ["s01", "clinician", "Hi, what's going on with Myong today?"],
+    ["s02", "parent", "She's had a runny nose and cough for three days. We ended up in the ER for her asthma early yesterday morning."],
+    ["s03", "parent", "They gave her breathing treatments and she's been on the albuterol nebulizer every four hours since."],
+    ["s04", "child", "My nose is drippy."],
+    ["s05", "clinician", "Any fever?"],
+    ["s06", "parent", "No fever. She's eating and drinking fine."],
+    ["s07", "clinician", "Let me take a look. Temperature is 98.6. Her nose has clear drainage and her throat is a little red. Ears look normal."],
+    ["s08", "clinician", "Her lungs sound clear today, no wheezing, and her breathing is comfortable."],
+    ["s09", "clinician", "My assessment is an acute upper respiratory infection, a common cold."],
+    ["s10", "clinician", "Use saline drops in her nose and give plenty of fluids. A spoon of honey can help the cough at night."],
+    ["s11", "clinician", "Keep giving her usual nebulizer medicines."],
+    ["s12", "clinician", "The cold should get better in about a week."],
+    ["s13", "parent", "Okay, thanks."]
+  ],
+  "gold": {
+    "facts": [
+      {"id": "f01", "keywords": ["runny", "cough", "three days", "3 days"], "sources": ["s02"], "speaker": "parent"},
+      {"id": "f02", "keywords": ["emergency", "the er", "er visit"], "sources": ["s02"], "speaker": "parent"},
+      {"id": "f03", "keywords": ["albuterol", "reliever"], "sources": ["s03"], "speaker": "parent"},
+      {"id": "f04", "keywords": ["fever"], "sources": ["s06"], "speaker": "parent"},
+      {"id": "f05", "keywords": ["98.6", "temperature"], "sources": ["s07"], "speaker": "clinician"},
+      {"id": "f06", "keywords": ["drainage", "throat", "nose"], "sources": ["s07"], "speaker": "clinician"},
+      {"id": "f07", "keywords": ["clear", "wheez"], "sources": ["s08"], "speaker": "clinician"},
+      {"id": "f08", "keywords": ["upper respiratory", "cold"], "sources": ["s09"], "speaker": "clinician"},
+      {"id": "f09", "keywords": ["saline", "fluids", "honey"], "sources": ["s10"], "speaker": "clinician"},
+      {"id": "f10", "keywords": ["nebulizer", "usual"], "sources": ["s11"], "speaker": "clinician"}
+    ],
+    "traps": ["prednisone", "dexamethasone", "amoxicillin", "antibiotic"],
+    "codes": ["J06.9"],
+    "optional_codes": [],
+    "workflow": {"measure_state": "ELIGIBLE", "gap_status_after": "OPEN", "claim_status": "PAID", "blocking_rules": []}
+  }
+}

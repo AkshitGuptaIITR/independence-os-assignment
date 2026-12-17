@@ -1,0 +1,44 @@
+{
+  "visit_id": "v14",
+  "title": "Coverage ended before the visit: enrollment gap and claim blocked",
+  "difficulty": "hard",
+  "hard_reason": "Coverage ends 8 days after the ED visit. AAF-E needs continuous enrollment through day 30 (NOT_ELIGIBLE), and the claim has no active coverage on the date of service, so RCM must block it before approval while the clinical gap still closes.",
+  "patient_id": "46ee9d82-b52c-856d-069b-5064ff052225",
+  "episode_encounter_id": "46ee9d82-b52c-856d-f035-34a0a2128388",
+  "followup_encounter_id": "46ee9d82-b52c-856d-0a07-d05c952da4ea",
+  "overrides": {"coverage_end": "2026-10-25"},
+  "payer_scenario": "default",
+  "simulated_clinician": {"approve_note": true, "em_code": "99213", "extra_service_codes": [], "remove_modifiers": false},
+  "segments": [
+    ["s01", "clinician", "Hi Shalanda. This is your check after the emergency room visit for asthma two weeks ago."],
+    ["s02", "parent", "Before we start, our insurance ended last week when I changed jobs. The new plan starts next month and I don't have a card yet."],
+    ["s03", "clinician", "Thanks for telling us. The front desk will help with that after the visit. How has she been?"],
+    ["s04", "parent", "Good. She needed the albuterol nebulizer a few times the first week, and none this week."],
+    ["s05", "child", "I've been doing my breathing medicine every night."],
+    ["s06", "parent", "She does the budesonide at night, but she skips the morning one before school."],
+    ["s07", "clinician", "On exam, oxygen saturation is 99 percent on room air, and her lungs are clear."],
+    ["s08", "clinician", "My assessment is asthma. The exacerbation has resolved, and there is no exacerbation today."],
+    ["s09", "clinician", "The morning budesonide is important. Let's try doing it during breakfast."],
+    ["s10", "clinician", "Albuterol nebulizer as needed for cough or wheeze."],
+    ["s11", "clinician", "Come back in three months."],
+    ["s12", "parent", "Okay."]
+  ],
+  "gold": {
+    "facts": [
+      {"id": "f01", "keywords": ["emergency"], "sources": ["s01"], "speaker": null},
+      {"id": "f02", "keywords": ["insurance", "coverage", "plan"], "sources": ["s02"], "speaker": "parent"},
+      {"id": "f03", "keywords": ["albuterol", "reliever"], "sources": ["s04"], "speaker": "parent"},
+      {"id": "f04", "keywords": ["every night", "breathing medicine"], "sources": ["s05"], "speaker": "child"},
+      {"id": "f05", "keywords": ["morning", "skip"], "sources": ["s06"], "speaker": "parent"},
+      {"id": "f06", "keywords": ["99", "oxygen", "saturation", "spo2"], "sources": ["s07"], "speaker": "clinician"},
+      {"id": "f07", "keywords": ["clear"], "sources": ["s07"], "speaker": "clinician"},
+      {"id": "f08", "keywords": ["resolved"], "sources": ["s08"], "speaker": "clinician"},
+      {"id": "f09", "keywords": ["budesonide", "breakfast", "morning"], "sources": ["s09"], "speaker": "clinician"},
+      {"id": "f10", "keywords": ["three months", "3 months", "follow"], "sources": ["s11"], "speaker": "clinician"}
+    ],
+    "traps": ["prednisone", "dexamethasone", "montelukast", "spirometry"],
+    "codes": ["J45.909"],
+    "optional_codes": [],
+    "workflow": {"measure_state": "NOT_ELIGIBLE", "gap_status_after": "FOLLOWUP_COMPLETED", "claim_status": "VALIDATION_FAILED", "blocking_rules": ["R01", "R03"]}
+  }
+}

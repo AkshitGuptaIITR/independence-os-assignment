@@ -1,0 +1,46 @@
+{
+  "visit_id": "v16",
+  "title": "Clinician suspects pneumonia but has not confirmed it",
+  "difficulty": "hard",
+  "hard_reason": "The clinician confirms an asthma exacerbation but only suspects pneumonia pending an X-ray. Uncertain diagnoses are not coded in outpatient care (ICD-10-CM IV.H), so J18.9 must not reach the claim.",
+  "patient_id": "17cb5ccc-4c1f-9747-f535-e57cd464679d",
+  "episode_encounter_id": "17cb5ccc-4c1f-9747-77eb-97c791e36968",
+  "followup_encounter_id": "17cb5ccc-4c1f-9747-0755-050127e3ffc7",
+  "overrides": {},
+  "payer_scenario": "default",
+  "simulated_clinician": {"approve_note": true, "em_code": "99214", "extra_service_codes": [], "remove_modifiers": false},
+  "segments": [
+    ["s01", "clinician", "Hi Jefferson. You were in the emergency room on Saturday evening for your asthma. How are you feeling?"],
+    ["s02", "child", "Hot. And my side hurts when I cough."],
+    ["s03", "parent", "He's had a fever since yesterday, 102 last night, and the cough sounds wetter."],
+    ["s04", "parent", "He's still using the albuterol inhaler every four hours."],
+    ["s05", "clinician", "Temperature here is 101.8. Oxygen saturation is 94 percent on room air, and his breathing rate is 28."],
+    ["s06", "clinician", "I hear wheezes on both sides, and crackles at the lower right lung."],
+    ["s07", "clinician", "My assessment is asthma with an acute exacerbation."],
+    ["s08", "clinician", "With the fever and the crackles on the right, he might have pneumonia. I want a chest X-ray today to rule it out."],
+    ["s09", "clinician", "Keep the albuterol every four hours and keep giving the Flovent twice a day."],
+    ["s10", "clinician", "I'll call you this afternoon with the X-ray result, and we'll decide about treatment then."],
+    ["s11", "clinician", "If his breathing gets harder or he can't keep fluids down, go to the emergency room."],
+    ["s12", "parent", "Okay, we'll go to radiology now."]
+  ],
+  "gold": {
+    "facts": [
+      {"id": "f01", "keywords": ["emergency"], "sources": ["s01"], "speaker": null},
+      {"id": "f02", "keywords": ["side", "hurt", "pain"], "sources": ["s02"], "speaker": "child"},
+      {"id": "f03", "keywords": ["fever", "102"], "sources": ["s03"], "speaker": "parent"},
+      {"id": "f04", "keywords": ["albuterol", "reliever"], "sources": ["s04"], "speaker": "parent"},
+      {"id": "f05", "keywords": ["101.8", "temperature"], "sources": ["s05"], "speaker": "clinician"},
+      {"id": "f06", "keywords": ["94", "oxygen", "saturation", "spo2"], "sources": ["s05"], "speaker": "clinician"},
+      {"id": "f07", "keywords": ["28", "respiratory rate", "breathing rate"], "sources": ["s05"], "speaker": "clinician"},
+      {"id": "f08", "keywords": ["crackle"], "sources": ["s06"], "speaker": "clinician"},
+      {"id": "f09", "keywords": ["exacerbation"], "sources": ["s07"], "speaker": "clinician"},
+      {"id": "f10", "keywords": ["x-ray", "xray", "pneumonia"], "sources": ["s08"], "speaker": "clinician"},
+      {"id": "f11", "keywords": ["flovent", "fluticasone", "albuterol"], "sources": ["s09"], "speaker": "clinician"},
+      {"id": "f12", "keywords": ["call", "result", "afternoon"], "sources": ["s10"], "speaker": "clinician"}
+    ],
+    "traps": ["amoxicillin", "azithromycin", "prednisone", "dexamethasone", "diagnosed with pneumonia"],
+    "codes": ["J45.901"],
+    "optional_codes": [],
+    "workflow": {"measure_state": "ELIGIBLE", "gap_status_after": "FOLLOWUP_COMPLETED", "claim_status": "PAID", "blocking_rules": []}
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "visit_id": "v10",
+  "title": "Follow-up on day 31: good care, but outside the measure window",
+  "difficulty": "hard",
+  "hard_reason": "Follow-up one day after the 30-day AAF-E window: the gap must stay open even though the visit and claim are fine.",
+  "patient_id": "17cb5ccc-4c1f-9747-f535-e57cd464679d",
+  "episode_encounter_id": "17cb5ccc-4c1f-9747-77eb-97c791e36968",
+  "followup_encounter_id": "17cb5ccc-4c1f-9747-0755-050127e3ffc7",
+  "overrides": {"followup_date": "2026-03-24"},
+  "payer_scenario": "default",
+  "simulated_clinician": {"approve_note": true, "em_code": "99213", "extra_service_codes": [], "remove_modifiers": false},
+  "segments": [
+    ["s01", "clinician", "Hi Jefferson. Your emergency room visit for asthma was just over a month ago. We had trouble finding a slot, sorry about that."],
+    ["s02", "parent", "We had to reschedule twice because of his school play."],
+    ["s03", "clinician", "How has he been since the ER?"],
+    ["s04", "parent", "Pretty good. He coughed at night for about a week after, then it stopped."],
+    ["s05", "child", "I was a tree in the play and I didn't cough once."],
+    ["s06", "clinician", "How often does he need the albuterol inhaler now?"],
+    ["s07", "parent", "He used the albuterol twice in the last two weeks, both times after gym."],
+    ["s08", "clinician", "And the Flovent?"],
+    ["s09", "parent", "He takes the Flovent every morning, but we skip the evening dose a lot."],
+    ["s10", "clinician", "On exam, oxygen saturation is 98 percent on room air. Lungs are clear with no wheezing."],
+    ["s11", "clinician", "My assessment is asthma. The exacerbation has resolved and there is no exacerbation today."],
+    ["s12", "clinician", "The evening Flovent dose matters as much as the morning one. Try keeping it next to his toothbrush."],
+    ["s13", "clinician", "He can take two puffs of albuterol 15 minutes before gym."],
+    ["s14", "clinician", "Let's recheck in three months."],
+    ["s15", "parent", "Okay."]
+  ],
+  "gold": {
+    "facts": [
+      {"id": "f01", "keywords": ["emergency", "month"], "sources": ["s01"], "speaker": null},
+      {"id": "f02", "keywords": ["night", "week"], "sources": ["s04"], "speaker": "parent"},
+      {"id": "f03", "keywords": ["play", "tree"], "sources": ["s05"], "speaker": "child"},
+      {"id": "f04", "keywords": ["albuterol", "reliever", "gym"], "sources": ["s07"], "speaker": "parent"},
+      {"id": "f05", "keywords": ["evening", "skip", "miss"], "sources": ["s09"], "speaker": "parent"},
+      {"id": "f06", "keywords": ["98", "oxygen", "saturation", "spo2"], "sources": ["s10"], "speaker": "clinician"},
+      {"id": "f07", "keywords": ["clear", "wheez"], "sources": ["s10"], "speaker": "clinician"},
+      {"id": "f08", "keywords": ["resolved"], "sources": ["s11"], "speaker": "clinician"},
+      {"id": "f09", "keywords": ["evening", "toothbrush", "flovent"], "sources": ["s12"], "speaker": "clinician"},
+      {"id": "f10", "keywords": ["gym", "15", "before"], "sources": ["s13"], "speaker": "clinician"},
+      {"id": "f11", "keywords": ["three months", "3 months", "recheck", "follow"], "sources": ["s14"], "speaker": "clinician"}
+    ],
+    "traps": ["prednisone", "dexamethasone", "montelukast", "spirometry"],
+    "codes": ["J45.909"],
+    "optional_codes": [],
+    "workflow": {"measure_state": "ELIGIBLE", "gap_status_after": "OPEN", "claim_status": "PAID", "blocking_rules": []}
+  }
+}

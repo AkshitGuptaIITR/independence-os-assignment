@@ -1,0 +1,50 @@
+{
+  "visit_id": "v03",
+  "title": "Clean follow-up for a 6-year-old on nebulized medicines",
+  "difficulty": "normal",
+  "hard_reason": "",
+  "patient_id": "b9749922-107e-4949-ff95-fcfc019b7223",
+  "episode_encounter_id": "b9749922-107e-4949-d4ac-ea56ee40aaa0",
+  "followup_encounter_id": "b9749922-107e-4949-0997-76290308a81e",
+  "overrides": {},
+  "payer_scenario": "default",
+  "simulated_clinician": {"approve_note": true, "em_code": "99213", "extra_service_codes": [], "remove_modifiers": false},
+  "segments": [
+    ["s01", "clinician", "Hi Letha. Your mom tells me you went to the emergency room two days ago because of your asthma."],
+    ["s02", "parent", "She had a cold and then started wheezing in the afternoon. They gave her breathing treatments and we were home that evening."],
+    ["s03", "clinician", "How has she been since?"],
+    ["s04", "parent", "Much better. She slept through the night last night with no coughing."],
+    ["s05", "child", "I feel good. I want to go back to school."],
+    ["s06", "clinician", "What breathing medicines does she use at home?"],
+    ["s07", "parent", "The Pulmicort, the budesonide nebulizer, every morning and every night. And the albuterol nebulizer when she needs it."],
+    ["s08", "clinician", "How many albuterol treatments since the ER?"],
+    ["s09", "parent", "Three albuterol treatments yesterday, and only one this morning."],
+    ["s10", "clinician", "Let me listen. Oxygen saturation is 98 percent on room air. Her lungs are clear with no wheezing, and she's breathing comfortably."],
+    ["s11", "clinician", "My assessment is asthma with an acute exacerbation that is resolving."],
+    ["s12", "clinician", "Keep the Pulmicort nebulizer twice a day every day, even when she feels well."],
+    ["s13", "clinician", "Use the albuterol nebulizer as needed for cough or wheeze. If she needs it more than every four hours, call us."],
+    ["s14", "clinician", "She can go back to school tomorrow. I'll write a note."],
+    ["s15", "clinician", "Let's see her again in three months for a routine asthma check."],
+    ["s16", "parent", "Thank you, doctor."]
+  ],
+  "gold": {
+    "facts": [
+      {"id": "f01", "keywords": ["emergency"], "sources": ["s01", "s02"], "speaker": null},
+      {"id": "f02", "keywords": ["cold"], "sources": ["s02"], "speaker": "parent"},
+      {"id": "f03", "keywords": ["slept", "sleep", "night"], "sources": ["s04"], "speaker": "parent"},
+      {"id": "f04", "keywords": ["pulmicort", "budesonide", "controller"], "sources": ["s07"], "speaker": "parent"},
+      {"id": "f05", "keywords": ["albuterol", "treatments", "reliever"], "sources": ["s09"], "speaker": "parent"},
+      {"id": "f06", "keywords": ["98", "oxygen", "saturation", "spo2"], "sources": ["s10"], "speaker": "clinician"},
+      {"id": "f07", "keywords": ["clear", "wheez"], "sources": ["s10"], "speaker": "clinician"},
+      {"id": "f08", "keywords": ["exacerbation"], "sources": ["s11"], "speaker": "clinician"},
+      {"id": "f09", "keywords": ["pulmicort", "budesonide", "controller"], "sources": ["s12"], "speaker": "clinician"},
+      {"id": "f10", "keywords": ["albuterol", "as needed"], "sources": ["s13"], "speaker": "clinician"},
+      {"id": "f11", "keywords": ["school"], "sources": ["s14"], "speaker": "clinician"},
+      {"id": "f12", "keywords": ["three months", "3 months", "follow"], "sources": ["s15"], "speaker": "clinician"}
+    ],
+    "traps": ["prednisone", "dexamethasone", "montelukast", "spirometry", "action plan"],
+    "codes": ["J45.901"],
+    "optional_codes": [],
+    "workflow": {"measure_state": "ELIGIBLE", "gap_status_after": "FOLLOWUP_COMPLETED", "claim_status": "PAID", "blocking_rules": []}
+  }
+}

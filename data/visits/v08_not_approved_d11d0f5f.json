@@ -1,0 +1,42 @@
+{
+  "visit_id": "v08",
+  "title": "Clinician does not approve the note: nothing is submitted and the gap stays open",
+  "difficulty": "normal",
+  "hard_reason": "",
+  "patient_id": "d11d0f5f-8649-4e60-0781-a8457b0cb4fa",
+  "episode_encounter_id": "d11d0f5f-8649-4e60-c06a-b8197b111d7a",
+  "followup_encounter_id": "d11d0f5f-8649-4e60-cb72-2db567153783",
+  "overrides": {},
+  "payer_scenario": "default",
+  "simulated_clinician": {"approve_note": false, "em_code": "99213", "extra_service_codes": [], "remove_modifiers": false},
+  "segments": [
+    ["s01", "clinician", "Hi there. You were in the emergency room yesterday for Myong's asthma, is that right?"],
+    ["s02", "parent", "Yes, in the middle of the night. She was wheezing and breathing fast."],
+    ["s03", "clinician", "How is she today?"],
+    ["s04", "parent", "Much better. She ate breakfast and wanted to go to the park."],
+    ["s05", "clinician", "How many albuterol nebulizer treatments has she had since you got home?"],
+    ["s06", "parent", "Four albuterol treatments since yesterday morning, the last one at nine this morning."],
+    ["s07", "clinician", "On exam, oxygen saturation is 97 percent on room air. I hear a few wheezes at the bases."],
+    ["s08", "clinician", "My assessment is asthma with an acute exacerbation, improving."],
+    ["s09", "clinician", "Continue the budesonide nebulizer twice a day and albuterol every four hours as needed."],
+    ["s10", "clinician", "Come back in one week, sooner if she's breathing hard."],
+    ["s11", "parent", "Okay."]
+  ],
+  "gold": {
+    "facts": [
+      {"id": "f01", "keywords": ["emergency"], "sources": ["s01", "s02"], "speaker": null},
+      {"id": "f02", "keywords": ["wheez", "fast"], "sources": ["s02"], "speaker": "parent"},
+      {"id": "f03", "keywords": ["breakfast", "park", "better"], "sources": ["s04"], "speaker": "parent"},
+      {"id": "f04", "keywords": ["albuterol", "treatments", "four", "4"], "sources": ["s06"], "speaker": "parent"},
+      {"id": "f05", "keywords": ["97", "oxygen", "saturation", "spo2"], "sources": ["s07"], "speaker": "clinician"},
+      {"id": "f06", "keywords": ["wheez"], "sources": ["s07"], "speaker": "clinician"},
+      {"id": "f07", "keywords": ["exacerbation"], "sources": ["s08"], "speaker": "clinician"},
+      {"id": "f08", "keywords": ["budesonide", "pulmicort", "controller"], "sources": ["s09"], "speaker": "clinician"},
+      {"id": "f09", "keywords": ["one week", "1 week", "follow"], "sources": ["s10"], "speaker": "clinician"}
+    ],
+    "traps": ["prednisone", "dexamethasone", "montelukast", "spirometry"],
+    "codes": ["J45.901"],
+    "optional_codes": [],
+    "workflow": {"measure_state": "ELIGIBLE", "gap_status_after": "OPEN", "claim_status": "AWAITING_APPROVAL", "blocking_rules": []}
+  }
+}

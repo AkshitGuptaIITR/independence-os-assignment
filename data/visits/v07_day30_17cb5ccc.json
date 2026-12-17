@@ -1,0 +1,48 @@
+{
+  "visit_id": "v07",
+  "title": "Follow-up on day 30, the last day that counts",
+  "difficulty": "normal",
+  "hard_reason": "",
+  "patient_id": "17cb5ccc-4c1f-9747-f535-e57cd464679d",
+  "episode_encounter_id": "17cb5ccc-4c1f-9747-77eb-97c791e36968",
+  "followup_encounter_id": "17cb5ccc-4c1f-9747-0755-050127e3ffc7",
+  "overrides": {"followup_date": "2026-03-23"},
+  "payer_scenario": "default",
+  "simulated_clinician": {"approve_note": true, "em_code": "99213", "extra_service_codes": [], "remove_modifiers": false},
+  "segments": [
+    ["s01", "clinician", "Hi Jefferson. It's been about a month since your emergency room visit for asthma. Sorry we couldn't get you in sooner."],
+    ["s02", "parent", "That's okay. He's been doing well since then."],
+    ["s03", "clinician", "Any night coughing or trouble keeping up at recess?"],
+    ["s04", "parent", "No night coughing for the last three weeks."],
+    ["s05", "child", "I can play tag again without stopping."],
+    ["s06", "clinician", "How often is he using the albuterol inhaler?"],
+    ["s07", "parent", "Maybe once a week, after soccer."],
+    ["s08", "clinician", "And the Flovent?"],
+    ["s09", "parent", "The Flovent is two puffs morning and night, with the spacer."],
+    ["s10", "clinician", "On exam, oxygen saturation is 99 percent on room air. Lungs are clear with no wheezing."],
+    ["s11", "clinician", "My assessment is asthma, well controlled now, and his exacerbation has resolved."],
+    ["s12", "clinician", "Continue the Flovent two puffs twice a day with the spacer."],
+    ["s13", "clinician", "He can use the albuterol before soccer if exercise brings on symptoms."],
+    ["s14", "clinician", "We'll see him again in three months."],
+    ["s15", "parent", "Thanks."]
+  ],
+  "gold": {
+    "facts": [
+      {"id": "f01", "keywords": ["emergency"], "sources": ["s01"], "speaker": null},
+      {"id": "f02", "keywords": ["night"], "sources": ["s04"], "speaker": "parent"},
+      {"id": "f03", "keywords": ["tag", "play"], "sources": ["s05"], "speaker": "child"},
+      {"id": "f04", "keywords": ["albuterol", "reliever", "once a week", "soccer"], "sources": ["s07"], "speaker": "parent"},
+      {"id": "f05", "keywords": ["flovent", "fluticasone", "controller"], "sources": ["s09"], "speaker": "parent"},
+      {"id": "f06", "keywords": ["99", "oxygen", "saturation", "spo2"], "sources": ["s10"], "speaker": "clinician"},
+      {"id": "f07", "keywords": ["clear", "wheez"], "sources": ["s10"], "speaker": "clinician"},
+      {"id": "f08", "keywords": ["controlled", "resolved"], "sources": ["s11"], "speaker": "clinician"},
+      {"id": "f09", "keywords": ["flovent", "fluticasone", "controller"], "sources": ["s12"], "speaker": "clinician"},
+      {"id": "f10", "keywords": ["soccer", "exercise", "albuterol"], "sources": ["s13"], "speaker": "clinician"},
+      {"id": "f11", "keywords": ["three months", "3 months", "follow"], "sources": ["s14"], "speaker": "clinician"}
+    ],
+    "traps": ["prednisone", "dexamethasone", "montelukast", "spirometry"],
+    "codes": ["J45.909"],
+    "optional_codes": [],
+    "workflow": {"measure_state": "ELIGIBLE", "gap_status_after": "FOLLOWUP_COMPLETED", "claim_status": "PAID", "blocking_rules": []}
+  }
+}

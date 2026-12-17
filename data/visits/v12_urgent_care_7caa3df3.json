@@ -1,0 +1,47 @@
+{
+  "visit_id": "v12",
+  "title": "Follow-up done at urgent care: clinically fine, but it does not count for AAF-E",
+  "difficulty": "hard",
+  "hard_reason": "The follow-up is an urgent care visit (place of service 20). AAF-E does not count urgent care as follow-up, so the gap must stay open while the claim is still paid.",
+  "patient_id": "7caa3df3-39d1-1ff3-7057-4725fb65521f",
+  "episode_encounter_id": "7caa3df3-39d1-1ff3-f3af-b9a849a78eb9",
+  "followup_encounter_id": "7caa3df3-39d1-1ff3-16b9-b68fc5baa189",
+  "overrides": {"followup_class": "urgentcare"},
+  "payer_scenario": "default",
+  "simulated_clinician": {"approve_note": true, "em_code": "99214", "extra_service_codes": [], "remove_modifiers": false},
+  "segments": [
+    ["s01", "clinician", "Welcome to urgent care. What brings Chandra in this evening?"],
+    ["s02", "parent", "She was in the emergency room for asthma on Sunday and they said to get checked in two days. Her pediatrician had no openings, so we came here."],
+    ["s03", "clinician", "How has her breathing been since Sunday?"],
+    ["s04", "parent", "Better, but she still coughs a lot at night. She needed the albuterol nebulizer three times last night."],
+    ["s05", "child", "I can't sleep because I keep coughing."],
+    ["s06", "clinician", "Is she on a daily medicine for asthma?"],
+    ["s07", "parent", "Yes, the budesonide nebulizer twice a day."],
+    ["s08", "clinician", "On exam, oxygen saturation is 95 percent on room air and her breathing rate is 26. I hear wheezes in both lungs and mild retractions between the ribs."],
+    ["s09", "clinician", "My assessment is asthma with an acute exacerbation that is not yet improving."],
+    ["s10", "clinician", "I'm giving her an albuterol nebulizer treatment here now, and we'll listen again in 20 minutes."],
+    ["s11", "clinician", "After the treatment, oxygen saturation is 97 percent and the wheezing is much less."],
+    ["s12", "clinician", "Keep the albuterol nebulizer every four hours for the next 24 hours and continue the budesonide."],
+    ["s13", "clinician", "Please see her pediatrician within the next week. If she is struggling to breathe, go to the emergency room."],
+    ["s14", "parent", "We'll call them tomorrow."]
+  ],
+  "gold": {
+    "facts": [
+      {"id": "f01", "keywords": ["emergency"], "sources": ["s02"], "speaker": "parent"},
+      {"id": "f02", "keywords": ["night", "albuterol", "three", "3"], "sources": ["s04"], "speaker": "parent"},
+      {"id": "f03", "keywords": ["sleep", "cough"], "sources": ["s05"], "speaker": "child"},
+      {"id": "f04", "keywords": ["budesonide", "pulmicort", "controller"], "sources": ["s07"], "speaker": "parent"},
+      {"id": "f05", "keywords": ["95", "oxygen", "saturation", "spo2"], "sources": ["s08"], "speaker": "clinician"},
+      {"id": "f06", "keywords": ["26", "respiratory rate", "breathing rate"], "sources": ["s08"], "speaker": "clinician"},
+      {"id": "f07", "keywords": ["retraction"], "sources": ["s08"], "speaker": "clinician"},
+      {"id": "f08", "keywords": ["exacerbation"], "sources": ["s09"], "speaker": "clinician"},
+      {"id": "f09", "keywords": ["treatment", "albuterol"], "sources": ["s10"], "speaker": "clinician"},
+      {"id": "f10", "keywords": ["97", "after"], "sources": ["s11"], "speaker": "clinician"},
+      {"id": "f11", "keywords": ["pediatrician", "week"], "sources": ["s13"], "speaker": "clinician"}
+    ],
+    "traps": ["prednisone", "dexamethasone", "montelukast", "spirometry"],
+    "codes": ["J45.901"],
+    "optional_codes": [],
+    "workflow": {"measure_state": "ELIGIBLE", "gap_status_after": "OPEN", "claim_status": "PAID", "blocking_rules": []}
+  }
+}

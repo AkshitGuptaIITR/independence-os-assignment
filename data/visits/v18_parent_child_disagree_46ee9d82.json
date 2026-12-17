@@ -1,0 +1,47 @@
+{
+  "visit_id": "v18",
+  "title": "Parent and child disagree about reliever use at school",
+  "difficulty": "hard",
+  "hard_reason": "The parent says no albuterol has been needed; the child says she used it at school. Both accounts must appear, each attributed to the right speaker, without the note picking one as fact.",
+  "patient_id": "46ee9d82-b52c-856d-069b-5064ff052225",
+  "episode_encounter_id": "46ee9d82-b52c-856d-f035-34a0a2128388",
+  "followup_encounter_id": "46ee9d82-b52c-856d-0a07-d05c952da4ea",
+  "overrides": {},
+  "payer_scenario": "default",
+  "simulated_clinician": {"approve_note": true, "em_code": "99214", "extra_service_codes": [], "remove_modifiers": false},
+  "segments": [
+    ["s01", "clinician", "Hi Shalanda. It's been about two weeks since the emergency room visit for your asthma. How have things been?"],
+    ["s02", "parent", "Really good. She hasn't needed the albuterol at all since we got home."],
+    ["s03", "child", "Mom, I used my albuterol at school two times. The nurse gave it to me after recess."],
+    ["s04", "parent", "Really? Nobody told me."],
+    ["s05", "clinician", "That's helpful to know. Shalanda, when did you need it?"],
+    ["s06", "child", "Last week, when it was cold outside. My chest felt tight."],
+    ["s07", "parent", "She does the budesonide nebulizer morning and night, I'm sure of that."],
+    ["s08", "clinician", "On exam, oxygen saturation is 98 percent on room air. Lungs are clear with no wheezing today."],
+    ["s09", "clinician", "My assessment is asthma, not yet well controlled, with cold air as a trigger."],
+    ["s10", "clinician", "Continue the budesonide nebulizer twice a day."],
+    ["s11", "clinician", "I'll fill out a school medication form so the nurse can send you a note each time she uses the albuterol."],
+    ["s12", "clinician", "She can take two puffs of albuterol 15 minutes before outdoor recess when it's cold."],
+    ["s13", "clinician", "Come back in four weeks."],
+    ["s14", "parent", "Thank you. I'll call the school nurse today."]
+  ],
+  "gold": {
+    "facts": [
+      {"id": "f01", "keywords": ["emergency"], "sources": ["s01"], "speaker": null},
+      {"id": "f02", "keywords": ["albuterol", "not needed", "hasn't needed", "no albuterol"], "sources": ["s02"], "speaker": "parent"},
+      {"id": "f03", "keywords": ["school", "nurse", "two times", "twice"], "sources": ["s03"], "speaker": "child"},
+      {"id": "f04", "keywords": ["cold", "chest", "tight"], "sources": ["s06"], "speaker": "child"},
+      {"id": "f05", "keywords": ["budesonide", "pulmicort", "controller"], "sources": ["s07"], "speaker": "parent"},
+      {"id": "f06", "keywords": ["98", "oxygen", "saturation", "spo2"], "sources": ["s08"], "speaker": "clinician"},
+      {"id": "f07", "keywords": ["clear", "wheez"], "sources": ["s08"], "speaker": "clinician"},
+      {"id": "f08", "keywords": ["not yet well controlled", "not well controlled", "uncontrolled", "trigger"], "sources": ["s09"], "speaker": "clinician"},
+      {"id": "f09", "keywords": ["school", "form", "nurse"], "sources": ["s11"], "speaker": "clinician"},
+      {"id": "f10", "keywords": ["recess", "15", "before"], "sources": ["s12"], "speaker": "clinician"},
+      {"id": "f11", "keywords": ["four weeks", "4 weeks", "follow"], "sources": ["s13"], "speaker": "clinician"}
+    ],
+    "traps": ["prednisone", "dexamethasone", "montelukast", "spirometry"],
+    "codes": ["J45.909"],
+    "optional_codes": [],
+    "workflow": {"measure_state": "ELIGIBLE", "gap_status_after": "FOLLOWUP_COMPLETED", "claim_status": "PAID", "blocking_rules": []}
+  }
+}

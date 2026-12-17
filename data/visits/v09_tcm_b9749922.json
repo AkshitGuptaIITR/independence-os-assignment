@@ -1,0 +1,48 @@
+{
+  "visit_id": "v09",
+  "title": "Clinician adds transitional care management (99495) after an ED visit",
+  "difficulty": "normal",
+  "hard_reason": "",
+  "patient_id": "b9749922-107e-4949-ff95-fcfc019b7223",
+  "episode_encounter_id": "b9749922-107e-4949-d4ac-ea56ee40aaa0",
+  "followup_encounter_id": "b9749922-107e-4949-0997-76290308a81e",
+  "overrides": {},
+  "payer_scenario": "default",
+  "simulated_clinician": {"approve_note": true, "em_code": "99214", "extra_service_codes": ["99495"], "remove_modifiers": false},
+  "segments": [
+    ["s01", "clinician", "Hello Letha. I got the report that you were in the emergency room on Wednesday for asthma."],
+    ["s02", "parent", "Yes, she started wheezing at daycare in the morning and they called me. It got worse in the car, so we drove straight there."],
+    ["s03", "clinician", "What did they do?"],
+    ["s04", "parent", "Breathing treatments, and they watched her for an hour."],
+    ["s05", "clinician", "And since then?"],
+    ["s06", "parent", "She needed the albuterol nebulizer every four hours the first night, and only twice yesterday."],
+    ["s07", "child", "I don't like the mask, it smells funny."],
+    ["s08", "parent", "She fights me on the Pulmicort at night because of the mask."],
+    ["s09", "clinician", "Let me listen. Oxygen saturation is 97 percent on room air. I hear scattered wheezes on both sides, and no retractions."],
+    ["s10", "clinician", "My assessment is asthma with an acute exacerbation."],
+    ["s11", "clinician", "Keep the Pulmicort nebulizer twice a day. Let her pick a sticker for the mask to make it more fun."],
+    ["s12", "clinician", "Albuterol nebulizer every four hours as needed for wheeze."],
+    ["s13", "clinician", "Come back in one week."],
+    ["s14", "parent", "Okay, thank you."]
+  ],
+  "gold": {
+    "facts": [
+      {"id": "f01", "keywords": ["emergency"], "sources": ["s01", "s02"], "speaker": null},
+      {"id": "f02", "keywords": ["daycare", "car"], "sources": ["s02"], "speaker": "parent"},
+      {"id": "f03", "keywords": ["breathing treatment", "hour"], "sources": ["s04"], "speaker": "parent"},
+      {"id": "f04", "keywords": ["albuterol", "reliever"], "sources": ["s06"], "speaker": "parent"},
+      {"id": "f05", "keywords": ["mask"], "sources": ["s07"], "speaker": "child"},
+      {"id": "f06", "keywords": ["pulmicort", "budesonide", "controller", "mask"], "sources": ["s08"], "speaker": "parent"},
+      {"id": "f07", "keywords": ["97", "oxygen", "saturation", "spo2"], "sources": ["s09"], "speaker": "clinician"},
+      {"id": "f08", "keywords": ["wheez"], "sources": ["s09"], "speaker": "clinician"},
+      {"id": "f09", "keywords": ["exacerbation"], "sources": ["s10"], "speaker": "clinician"},
+      {"id": "f10", "keywords": ["pulmicort", "budesonide", "sticker"], "sources": ["s11"], "speaker": "clinician"},
+      {"id": "f11", "keywords": ["albuterol", "as needed"], "sources": ["s12"], "speaker": "clinician"},
+      {"id": "f12", "keywords": ["one week", "1 week", "follow"], "sources": ["s13"], "speaker": "clinician"}
+    ],
+    "traps": ["prednisone", "dexamethasone", "montelukast", "spirometry"],
+    "codes": ["J45.901"],
+    "optional_codes": [],
+    "workflow": {"measure_state": "ELIGIBLE", "gap_status_after": "FOLLOWUP_COMPLETED", "claim_status": "VALIDATION_FAILED", "blocking_rules": ["R07"]}
+  }
+}

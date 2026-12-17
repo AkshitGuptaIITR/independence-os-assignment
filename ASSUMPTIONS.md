@@ -131,6 +131,8 @@ Last updated: 2026-12-17
 - The repository holds only the small subset of codes we need, taken from the CMS files.
 - Synthea records conditions in SNOMED CT. A small, documented SNOMED → ICD-10-CM table is used for chart facts only.
 - Diagnoses on a claim come only from clinician-confirmed documentation, never from that mapping on its own.
+- A diagnosis is taken only from a segment labelled as the clinician. If speaker separation mislabels the clinician's assessment, no code is accepted and the claim is blocked for human review (eval case v19).
+- An exacerbation the clinician calls resolved is coded as uncomplicated asthma (J45.909), not "with exacerbation" (eval cases v04, v07, v10, v14).
 
 **B5. Service codes.**
 - CPT is owned by the AMA. The repository holds only the few code numbers the mock payer accepts, with our own short labels and no AMA descriptors.

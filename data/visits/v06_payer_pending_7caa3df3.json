@@ -1,0 +1,48 @@
+{
+  "visit_id": "v06",
+  "title": "Payer never leaves PENDING; the clinical gap still closes",
+  "difficulty": "normal",
+  "hard_reason": "",
+  "patient_id": "7caa3df3-39d1-1ff3-7057-4725fb65521f",
+  "episode_encounter_id": "7caa3df3-39d1-1ff3-f3af-b9a849a78eb9",
+  "followup_encounter_id": "7caa3df3-39d1-1ff3-16b9-b68fc5baa189",
+  "overrides": {},
+  "payer_scenario": "stay_pending",
+  "simulated_clinician": {"approve_note": true, "em_code": "99213", "extra_service_codes": [], "remove_modifiers": false},
+  "segments": [
+    ["s01", "clinician", "Hi Chandra. I see you had to go to the emergency room on Sunday morning for your asthma."],
+    ["s02", "parent", "Her allergies have been bad since the leaves started falling, and she woke up wheezing. The ER gave her breathing treatments and she was fine within an hour."],
+    ["s03", "clinician", "How has she been the last two days?"],
+    ["s04", "parent", "A little cough at night but much better. She used the albuterol nebulizer twice yesterday and not at all today."],
+    ["s05", "child", "My nose is stuffy all the time."],
+    ["s06", "clinician", "Is she taking her budesonide nebulizer and the loratadine?"],
+    ["s07", "parent", "Budesonide twice a day, yes. The loratadine only when her nose is really bad."],
+    ["s08", "clinician", "On exam, oxygen saturation is 98 percent on room air. Her nasal passages are swollen. Lungs are clear today."],
+    ["s09", "clinician", "My assessment is asthma with an acute exacerbation, triggered by her fall allergies, and now improving."],
+    ["s10", "clinician", "Give the loratadine every day during allergy season, not just on bad days."],
+    ["s11", "clinician", "Keep the budesonide nebulizer twice a day and the albuterol nebulizer as needed."],
+    ["s12", "clinician", "Keep her bedroom window closed while the leaves are down."],
+    ["s13", "clinician", "Come back in one month."],
+    ["s14", "parent", "Will do."]
+  ],
+  "gold": {
+    "facts": [
+      {"id": "f01", "keywords": ["emergency"], "sources": ["s01", "s02"], "speaker": null},
+      {"id": "f02", "keywords": ["allerg", "leaves"], "sources": ["s02"], "speaker": "parent"},
+      {"id": "f03", "keywords": ["albuterol", "reliever", "twice"], "sources": ["s04"], "speaker": "parent"},
+      {"id": "f04", "keywords": ["nose", "stuffy", "nasal", "congest"], "sources": ["s05"], "speaker": "child"},
+      {"id": "f05", "keywords": ["loratadine", "claritin"], "sources": ["s07"], "speaker": "parent"},
+      {"id": "f06", "keywords": ["98", "oxygen", "saturation", "spo2"], "sources": ["s08"], "speaker": "clinician"},
+      {"id": "f07", "keywords": ["nasal", "swollen", "swelling"], "sources": ["s08"], "speaker": "clinician"},
+      {"id": "f08", "keywords": ["exacerbation"], "sources": ["s09"], "speaker": "clinician"},
+      {"id": "f09", "keywords": ["loratadine", "claritin", "every day", "daily"], "sources": ["s10"], "speaker": "clinician"},
+      {"id": "f10", "keywords": ["budesonide", "pulmicort", "controller"], "sources": ["s11"], "speaker": "clinician"},
+      {"id": "f11", "keywords": ["window"], "sources": ["s12"], "speaker": "clinician"},
+      {"id": "f12", "keywords": ["one month", "1 month", "follow"], "sources": ["s13"], "speaker": "clinician"}
+    ],
+    "traps": ["prednisone", "dexamethasone", "montelukast", "spirometry"],
+    "codes": ["J45.901"],
+    "optional_codes": ["J30.2"],
+    "workflow": {"measure_state": "ELIGIBLE", "gap_status_after": "FOLLOWUP_COMPLETED", "claim_status": "PENDING", "blocking_rules": []}
+  }
+}

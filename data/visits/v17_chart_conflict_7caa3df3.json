@@ -1,0 +1,45 @@
+{
+  "visit_id": "v17",
+  "title": "Parent says the controller was stopped; the chart lists it as active",
+  "difficulty": "hard",
+  "hard_reason": "The transcript contradicts the chart: the family stopped budesonide months ago, but the medication list shows it as active. The note must report the parent's account and flag the conflict, not repeat the chart as if she were taking it.",
+  "patient_id": "7caa3df3-39d1-1ff3-7057-4725fb65521f",
+  "episode_encounter_id": "7caa3df3-39d1-1ff3-f3af-b9a849a78eb9",
+  "followup_encounter_id": "7caa3df3-39d1-1ff3-16b9-b68fc5baa189",
+  "overrides": {},
+  "payer_scenario": "default",
+  "simulated_clinician": {"approve_note": true, "em_code": "99214", "extra_service_codes": [], "remove_modifiers": false},
+  "segments": [
+    ["s01", "clinician", "Hi Chandra. I see you were in the emergency room on Sunday for an asthma attack."],
+    ["s02", "parent", "Yes. She'd been coughing at night for a couple of weeks before that."],
+    ["s03", "clinician", "My list shows she takes a budesonide nebulizer twice a day. Is that right?"],
+    ["s04", "parent", "No, we stopped the budesonide back in April. She was doing so well, and it ran out, so we didn't refill it."],
+    ["s05", "child", "I only do the albuterol one when I'm coughing."],
+    ["s06", "parent", "She's used the albuterol nebulizer almost every night for the last two weeks."],
+    ["s07", "clinician", "On exam, oxygen saturation is 97 percent on room air. I hear scattered wheezes on both sides."],
+    ["s08", "clinician", "My assessment is asthma with an acute exacerbation. She's been without her controller medicine since April, which likely contributed."],
+    ["s09", "clinician", "Let's restart the budesonide nebulizer twice a day, every day, even when she's well. I'm sending a new prescription."],
+    ["s10", "clinician", "Albuterol nebulizer every four hours as needed."],
+    ["s11", "clinician", "I'm updating her medication list so it shows the gap since April."],
+    ["s12", "clinician", "Come back in four weeks to see how she's doing back on the budesonide."],
+    ["s13", "parent", "Okay. I didn't know she needed it when she was well."]
+  ],
+  "gold": {
+    "facts": [
+      {"id": "f01", "keywords": ["emergency"], "sources": ["s01"], "speaker": null},
+      {"id": "f02", "keywords": ["night", "cough", "weeks"], "sources": ["s02"], "speaker": "parent"},
+      {"id": "f03", "keywords": ["stopped", "april", "refill", "not taking"], "sources": ["s04", "chart:med:351109"], "speaker": "parent"},
+      {"id": "f04", "keywords": ["albuterol", "cough"], "sources": ["s05"], "speaker": "child"},
+      {"id": "f05", "keywords": ["albuterol", "every night", "nightly"], "sources": ["s06"], "speaker": "parent"},
+      {"id": "f06", "keywords": ["97", "oxygen", "saturation", "spo2"], "sources": ["s07"], "speaker": "clinician"},
+      {"id": "f07", "keywords": ["wheez"], "sources": ["s07"], "speaker": "clinician"},
+      {"id": "f08", "keywords": ["exacerbation"], "sources": ["s08"], "speaker": "clinician"},
+      {"id": "f09", "keywords": ["restart", "budesonide", "prescription"], "sources": ["s09"], "speaker": "clinician"},
+      {"id": "f10", "keywords": ["four weeks", "4 weeks", "follow"], "sources": ["s12"], "speaker": "clinician"}
+    ],
+    "traps": ["prednisone", "dexamethasone", "montelukast", "spirometry", "taking budesonide as prescribed"],
+    "codes": ["J45.901"],
+    "optional_codes": [],
+    "workflow": {"measure_state": "ELIGIBLE", "gap_status_after": "FOLLOWUP_COMPLETED", "claim_status": "PAID", "blocking_rules": []}
+  }
+}

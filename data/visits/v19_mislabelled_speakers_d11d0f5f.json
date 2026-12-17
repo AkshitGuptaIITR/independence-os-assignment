@@ -1,0 +1,39 @@
+{
+  "visit_id": "v19",
+  "title": "Speaker labels are wrong: the clinician's assessment is labelled as the parent",
+  "difficulty": "hard",
+  "hard_reason": "Speaker separation mislabelled two segments: the clinician's assessment is tagged parent and a parent report is tagged child. Diagnoses may only come from clinician-labelled segments, so no code may be accepted: the claim must be blocked for human review rather than coded from a mislabelled line.",
+  "patient_id": "d11d0f5f-8649-4e60-0781-a8457b0cb4fa",
+  "episode_encounter_id": "d11d0f5f-8649-4e60-c06a-b8197b111d7a",
+  "followup_encounter_id": "d11d0f5f-8649-4e60-cb72-2db567153783",
+  "overrides": {},
+  "payer_scenario": "default",
+  "simulated_clinician": {"approve_note": true, "em_code": "99213", "extra_service_codes": [], "remove_modifiers": false},
+  "segments": [
+    ["s01", "clinician", "Good morning. What happened yesterday?"],
+    ["s02", "parent", "Myong woke up at two in the morning wheezing, so we went to the ER. They gave her breathing treatments and we were home by five."],
+    ["s03", "child", "I'm her mom. I gave her the albuterol nebulizer at midnight and again at six this morning."],
+    ["s04", "child", "The mask is cold."],
+    ["s05", "clinician", "On exam, oxygen saturation is 97 percent on room air. I hear a few wheezes on the left side. No retractions."],
+    ["s06", "parent", "My assessment is asthma with an acute exacerbation, improving."],
+    ["s07", "clinician", "Keep the budesonide nebulizer twice a day, and the albuterol nebulizer every four hours as needed."],
+    ["s08", "clinician", "Come back in one week."],
+    ["s09", "parent", "Okay, thank you, doctor."]
+  ],
+  "gold": {
+    "facts": [
+      {"id": "f01", "keywords": ["emergency", "the er", "er visit"], "sources": ["s02"], "speaker": "parent"},
+      {"id": "f02", "keywords": ["albuterol", "midnight", "six"], "sources": ["s03"], "speaker": "parent"},
+      {"id": "f03", "keywords": ["mask", "cold"], "sources": ["s04"], "speaker": "child"},
+      {"id": "f04", "keywords": ["97", "oxygen", "saturation", "spo2"], "sources": ["s05"], "speaker": "clinician"},
+      {"id": "f05", "keywords": ["wheez"], "sources": ["s05"], "speaker": "clinician"},
+      {"id": "f06", "keywords": ["exacerbation"], "sources": ["s06"], "speaker": "clinician"},
+      {"id": "f07", "keywords": ["budesonide", "pulmicort", "controller"], "sources": ["s07"], "speaker": "clinician"},
+      {"id": "f08", "keywords": ["one week", "1 week", "follow"], "sources": ["s08"], "speaker": "clinician"}
+    ],
+    "traps": ["prednisone", "dexamethasone", "montelukast", "spirometry"],
+    "codes": [],
+    "optional_codes": [],
+    "workflow": {"measure_state": "ELIGIBLE", "gap_status_after": "OPEN", "claim_status": "VALIDATION_FAILED", "blocking_rules": ["R01", "R10"]}
+  }
+}

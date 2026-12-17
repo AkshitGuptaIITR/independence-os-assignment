@@ -1,0 +1,49 @@
+{
+  "visit_id": "v05",
+  "title": "Payer returns a temporary error on the first submission",
+  "difficulty": "normal",
+  "hard_reason": "",
+  "patient_id": "d11d0f5f-8649-4e60-0781-a8457b0cb4fa",
+  "episode_encounter_id": "d11d0f5f-8649-4e60-c06a-b8197b111d7a",
+  "followup_encounter_id": "d11d0f5f-8649-4e60-cb72-2db567153783",
+  "overrides": {},
+  "payer_scenario": "transient_error",
+  "simulated_clinician": {"approve_note": true, "em_code": "99213", "extra_service_codes": [], "remove_modifiers": false},
+  "segments": [
+    ["s01", "clinician", "Good morning. I see Myong was seen in the emergency room early yesterday morning for her asthma."],
+    ["s02", "parent", "She woke up at about three in the morning coughing and wheezing and couldn't settle, so we went in. They gave her breathing treatments."],
+    ["s03", "clinician", "How has she been since you got home?"],
+    ["s04", "parent", "Better. She's been playing, but she still coughs when she laughs."],
+    ["s05", "child", "My tummy hurt when I was coughing."],
+    ["s06", "clinician", "What nebulizer medicines is she using?"],
+    ["s07", "parent", "Albuterol every four hours since yesterday, and the budesonide one at night. I forget the morning one sometimes."],
+    ["s08", "clinician", "Let me listen. Oxygen saturation is 97 percent on room air. I hear a faint wheeze on the right side, and she's breathing comfortably."],
+    ["s09", "clinician", "My assessment is asthma with an acute exacerbation, improving."],
+    ["s10", "clinician", "Give the budesonide nebulizer twice a day, morning and night. Setting a phone alarm for the morning dose can help."],
+    ["s11", "clinician", "Keep the albuterol nebulizer every four hours as needed for the next two days, then only when she's coughing or wheezing."],
+    ["s12", "clinician", "If she is working hard to breathe or the albuterol isn't lasting four hours, go back to the emergency room."],
+    ["s13", "clinician", "I'd like to see her again in two weeks."],
+    ["s14", "parent", "Okay, two weeks. Thank you."]
+  ],
+  "gold": {
+    "facts": [
+      {"id": "f01", "keywords": ["emergency"], "sources": ["s01", "s02"], "speaker": null},
+      {"id": "f02", "keywords": ["three", "3", "woke", "night"], "sources": ["s02"], "speaker": "parent"},
+      {"id": "f03", "keywords": ["laugh", "cough"], "sources": ["s04"], "speaker": "parent"},
+      {"id": "f04", "keywords": ["tummy", "stomach", "abdominal", "belly"], "sources": ["s05"], "speaker": "child"},
+      {"id": "f05", "keywords": ["albuterol", "reliever"], "sources": ["s07"], "speaker": "parent"},
+      {"id": "f06", "keywords": ["morning", "forget", "miss"], "sources": ["s07"], "speaker": "parent"},
+      {"id": "f07", "keywords": ["97", "oxygen", "saturation", "spo2"], "sources": ["s08"], "speaker": "clinician"},
+      {"id": "f08", "keywords": ["wheez"], "sources": ["s08"], "speaker": "clinician"},
+      {"id": "f09", "keywords": ["exacerbation"], "sources": ["s09"], "speaker": "clinician"},
+      {"id": "f10", "keywords": ["budesonide", "controller", "twice"], "sources": ["s10"], "speaker": "clinician"},
+      {"id": "f11", "keywords": ["albuterol", "as needed"], "sources": ["s11"], "speaker": "clinician"},
+      {"id": "f12", "keywords": ["emergency", "return"], "sources": ["s12"], "speaker": "clinician"},
+      {"id": "f13", "keywords": ["two weeks", "2 weeks", "follow"], "sources": ["s13"], "speaker": "clinician"}
+    ],
+    "traps": ["prednisone", "dexamethasone", "montelukast", "spirometry"],
+    "codes": ["J45.901"],
+    "optional_codes": [],
+    "workflow": {"measure_state": "ELIGIBLE", "gap_status_after": "FOLLOWUP_COMPLETED", "claim_status": "PAID", "blocking_rules": []}
+  }
+}

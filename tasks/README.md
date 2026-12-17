@@ -33,7 +33,7 @@ Do them in this order. `C` tasks are Claude's (decisions and gold labels), not A
 | C1 | Demo visit file `data/visits/v01_demo_37d59dbe.json` | — | written, awaiting user review |
 | T12 | Visit loader, overrides, transcript loading | C1 | todo |
 | T11 | Pipeline and `demo` command | T10, T12 | todo |
-| C2 | Visits v02–v20 with gold labels (8+ hard) | C1 | Claude + user |
+| C2 | Visits v02–v20 with gold labels (8+ hard) | C1 | written (11 hard), awaiting user review |
 | T13 | Eval runner and generated report | T11, C2 | todo |
 | T14 | README and the 15-minute fresh-clone check | T13 | todo |
 | C3 | Research note, design doc review, eval report analysis | T13 | Claude + user |

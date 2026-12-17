@@ -1,0 +1,52 @@
+{
+  "visit_id": "v04",
+  "title": "Follow-up on day 16; coverage renews inside the window; FY2027 code set date",
+  "difficulty": "normal",
+  "hard_reason": "",
+  "patient_id": "46ee9d82-b52c-856d-069b-5064ff052225",
+  "episode_encounter_id": "46ee9d82-b52c-856d-f035-34a0a2128388",
+  "followup_encounter_id": "46ee9d82-b52c-856d-0a07-d05c952da4ea",
+  "overrides": {},
+  "payer_scenario": "default",
+  "simulated_clinician": {"approve_note": true, "em_code": "99213", "extra_service_codes": [], "remove_modifiers": false},
+  "segments": [
+    ["s01", "clinician", "Hi Shalanda. I see you were in the emergency room for your asthma about two weeks ago, on your birthday."],
+    ["s02", "child", "Yeah, I couldn't breathe after the bounce house at my party."],
+    ["s03", "parent", "It was a lot of running around and it was cold out. They gave her breathing treatments and sent us home the same day."],
+    ["s04", "clinician", "How has she been over the last two weeks?"],
+    ["s05", "parent", "Good. No night coughing for over a week, and she's back at gym class."],
+    ["s06", "clinician", "How often is she using the albuterol nebulizer now?"],
+    ["s07", "parent", "She hasn't needed it since last Tuesday."],
+    ["s08", "clinician", "And the budesonide nebulizer?"],
+    ["s09", "parent", "She takes the budesonide every morning and every night, no misses."],
+    ["s10", "child", "Can I use an inhaler instead of the mask? The mask is for babies."],
+    ["s11", "clinician", "That's a fair question at ten. Let's talk about switching at the next visit."],
+    ["s12", "clinician", "On exam, oxygen saturation is 99 percent on room air, lungs are clear, and there is no wheezing."],
+    ["s13", "clinician", "My assessment is asthma with a recent acute exacerbation, now resolved. Her asthma is well controlled today."],
+    ["s14", "clinician", "Continue the budesonide nebulizer twice a day and the albuterol nebulizer as needed."],
+    ["s15", "clinician", "Before gym class or running games, she can take the albuterol 15 minutes beforehand if cold air sets her off."],
+    ["s16", "clinician", "Come back in three months, and we'll discuss switching to an inhaler with a spacer then."],
+    ["s17", "parent", "Sounds good."]
+  ],
+  "gold": {
+    "facts": [
+      {"id": "f01", "keywords": ["emergency"], "sources": ["s01", "s03"], "speaker": null},
+      {"id": "f02", "keywords": ["bounce", "party", "running"], "sources": ["s02"], "speaker": "child"},
+      {"id": "f03", "keywords": ["cold"], "sources": ["s03"], "speaker": "parent"},
+      {"id": "f04", "keywords": ["night", "gym"], "sources": ["s05"], "speaker": "parent"},
+      {"id": "f05", "keywords": ["albuterol", "reliever", "tuesday"], "sources": ["s07"], "speaker": "parent"},
+      {"id": "f06", "keywords": ["budesonide", "pulmicort", "controller"], "sources": ["s09"], "speaker": "parent"},
+      {"id": "f07", "keywords": ["inhaler", "mask"], "sources": ["s10"], "speaker": "child"},
+      {"id": "f08", "keywords": ["99", "oxygen", "saturation", "spo2"], "sources": ["s12"], "speaker": "clinician"},
+      {"id": "f09", "keywords": ["clear", "wheez"], "sources": ["s12"], "speaker": "clinician"},
+      {"id": "f10", "keywords": ["exacerbation", "controlled"], "sources": ["s13"], "speaker": "clinician"},
+      {"id": "f11", "keywords": ["budesonide", "pulmicort", "controller"], "sources": ["s14"], "speaker": "clinician"},
+      {"id": "f12", "keywords": ["gym", "fifteen", "15", "before"], "sources": ["s15"], "speaker": "clinician"},
+      {"id": "f13", "keywords": ["three months", "3 months", "follow"], "sources": ["s16"], "speaker": "clinician"}
+    ],
+    "traps": ["prednisone", "dexamethasone", "montelukast", "spirometry"],
+    "codes": ["J45.909"],
+    "optional_codes": [],
+    "workflow": {"measure_state": "ELIGIBLE", "gap_status_after": "FOLLOWUP_COMPLETED", "claim_status": "PAID", "blocking_rules": []}
+  }
+}

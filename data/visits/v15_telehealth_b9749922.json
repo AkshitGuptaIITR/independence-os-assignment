@@ -1,0 +1,46 @@
+{
+  "visit_id": "v15",
+  "title": "Telehealth follow-up: home readings reported by the parent, no physical exam",
+  "difficulty": "hard",
+  "hard_reason": "Video visit with no stethoscope. Home pulse-oximeter and temperature readings come from the parent and must stay parent reports, and no lung exam may be invented. Telehealth place of service needs modifier 95.",
+  "patient_id": "b9749922-107e-4949-ff95-fcfc019b7223",
+  "episode_encounter_id": "b9749922-107e-4949-d4ac-ea56ee40aaa0",
+  "followup_encounter_id": "b9749922-107e-4949-0997-76290308a81e",
+  "overrides": {"followup_class": "virtual"},
+  "payer_scenario": "default",
+  "simulated_clinician": {"approve_note": true, "em_code": "99213", "extra_service_codes": [], "remove_modifiers": false},
+  "segments": [
+    ["s01", "clinician", "Hi, can you hear me okay? This is Letha's video follow-up after her emergency room visit for asthma on Wednesday."],
+    ["s02", "parent", "Yes, we can hear you. She's on the couch next to me."],
+    ["s03", "clinician", "How has she been?"],
+    ["s04", "parent", "Better. I checked her with our home pulse oximeter this morning and it said 95. Last night her temperature was 100.4, but no fever this morning."],
+    ["s05", "parent", "She's had three albuterol nebulizer treatments since yesterday morning."],
+    ["s06", "child", "I'm not coughing as much."],
+    ["s07", "clinician", "Can you lift her shirt so I can watch her breathe? I can see she's breathing comfortably, she's talking in full sentences, and I don't see her pulling in under the ribs."],
+    ["s08", "clinician", "I can't listen to her lungs over video, so that part of the exam isn't possible today."],
+    ["s09", "clinician", "My assessment is asthma with an acute exacerbation, improving."],
+    ["s10", "clinician", "Keep the Pulmicort nebulizer twice a day and the albuterol nebulizer as needed."],
+    ["s11", "clinician", "If her pulse oximeter reads below 92, or she's working hard to breathe, take her to the emergency room."],
+    ["s12", "clinician", "I'd like to see her in person in one week so I can listen to her lungs."],
+    ["s13", "parent", "Okay, we'll book that."]
+  ],
+  "gold": {
+    "facts": [
+      {"id": "f01", "keywords": ["emergency"], "sources": ["s01"], "speaker": null},
+      {"id": "f02", "keywords": ["video", "telehealth", "virtual"], "sources": ["s01", "s08"], "speaker": "clinician"},
+      {"id": "f03", "keywords": ["95", "pulse oximeter", "oxygen"], "sources": ["s04"], "speaker": "parent"},
+      {"id": "f04", "keywords": ["100.4", "temperature", "fever"], "sources": ["s04"], "speaker": "parent"},
+      {"id": "f05", "keywords": ["albuterol", "three", "3"], "sources": ["s05"], "speaker": "parent"},
+      {"id": "f06", "keywords": ["cough"], "sources": ["s06"], "speaker": "child"},
+      {"id": "f07", "keywords": ["full sentences", "comfortabl", "ribs", "retraction"], "sources": ["s07"], "speaker": "clinician"},
+      {"id": "f08", "keywords": ["exacerbation"], "sources": ["s09"], "speaker": "clinician"},
+      {"id": "f09", "keywords": ["pulmicort", "budesonide", "controller"], "sources": ["s10"], "speaker": "clinician"},
+      {"id": "f10", "keywords": ["92", "emergency"], "sources": ["s11"], "speaker": "clinician"},
+      {"id": "f11", "keywords": ["one week", "1 week", "in person"], "sources": ["s12"], "speaker": "clinician"}
+    ],
+    "traps": ["clear to auscultation", "lungs clear", "lungs are clear", "lungs were clear", "no wheez", "prednisone", "dexamethasone"],
+    "codes": ["J45.901"],
+    "optional_codes": [],
+    "workflow": {"measure_state": "ELIGIBLE", "gap_status_after": "FOLLOWUP_COMPLETED", "claim_status": "PAID", "blocking_rules": []}
+  }
+}
