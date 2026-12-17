@@ -17,7 +17,7 @@ Last updated: 2026-12-17
 | A3 | Clinician approval | A separate CLI approval step, tied to a hash of the exact approved content. |
 | A4 | Hosted LLM | Allowed, because every input is synthetic. Responses are cached so results can be repeated. |
 | A5 | Claim format | An internal JSON claim packet mapped to CMS-1500 / 837P fields. It is not an X12 transaction. |
-| B1–B11 | Scope and domain | Measure and year, patient, code sets, payer rules, transcripts, providers and dates (see section B). |
+| B1–B12 | Scope and domain | Measure and year, patient, code sets, payer rules, transcripts, providers, dates and how evals are scored (see section B). |
 
 ---
 
@@ -165,6 +165,16 @@ Last updated: 2026-12-17
 **B11. Dates.**
 - Measure windows count calendar days on the clinic's local date. A follow-up on the episode date itself does not count.
 - Timestamps are stored in UTC.
+
+**B12. How evals are scored.**
+- **Deterministic, no LLM judge.** Every check is code comparing the pipeline's output with the hand-written `gold` labels in each visit file. A judge's score could drift between runs or model versions, so limits set in advance would mean less, and the judge itself would need checking against people. The questions asked (is this code on the claim, does this statement cite segment s07) have exact answers.
+- **Two layers** (`docs/design.md` section 14):
+  - Outcome scores (T13) decide PASS/FAIL against `evals/thresholds.yaml`.
+  - Trace checks (T15, T16) check each agent step and name the step where a failure started. They are reported only and never change the exit code, so the pre-registered limits stay the only pass rule.
+- **The trace keeps the raw LLM draft**, so the report can tell "the model made an error and the verifier caught it" from "the verifier let it through". Prompt text is not stored in the trace.
+- **Known limit.** Keyword matching can count a correctly reworded fact as missed, so the missed-facts rate can be a little too high. Cases like this are listed in the eval analysis (C3), not fixed by loosening the matcher.
+
+**Would change if** the gold set grows past what can be labelled by hand. Then an LLM judge, checked against a sample of human labels, could score rewording, and it would be reported next to the deterministic numbers, not instead of them.
 
 ---
 

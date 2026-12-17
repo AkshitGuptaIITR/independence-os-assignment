@@ -25,3 +25,5 @@ Thumbs.db
 # Generated run output (demo database, artifacts)
 runs/
 reviews/
+# llm_cache/ IS committed: cached Gemini answers make demo and eval repeatable and keyless
+# (docs/design.md section 11, ASSUMPTIONS.md A4).

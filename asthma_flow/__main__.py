@@ -30,6 +30,19 @@ def build_parser() -> argparse.ArgumentParser:
         help="Ignore cached LLM responses and call Gemini.",
     )
 
+    visit_parser = subparsers.add_parser(
+        "visit", help="Manual test: run one visit file and check it against its gold labels."
+    )
+    visit_parser.add_argument(
+        "path", nargs="?", default="data/manual/m01_manual_37d59dbe.json",
+        help="Visit JSON, relative to the repo root (default: the manual test visit m01).",
+    )
+    visit_parser.add_argument(
+        "--live",
+        action="store_true",
+        help="Ignore cached LLM responses and call Gemini.",
+    )
+
     eval_parser = subparsers.add_parser("eval", help="Run the evaluation suite.")
     eval_parser.add_argument(
         "--refresh-llm",
@@ -102,6 +115,7 @@ def main(argv: list[str] | None = None) -> int:
     """Parse arguments and run a command. Returns the process exit code.
 
     demo [--interactive] [--refresh-llm]  -> run the demo visit, write runs/demo/, print a summary
+    visit [path] [--live]                 -> manual test of one visit file against its gold labels
     eval [--refresh-llm]                  -> run evals.run_evals() and return its exit code
     """
     from . import config
@@ -111,6 +125,10 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.command == "demo":
         return run_demo(args.interactive, args.refresh_llm)
+    if args.command == "visit":
+        from .manual import run_manual
+
+        return run_manual(args.path, args.live, print_summary)
     if args.command == "eval":
         from .evals import run_evals
 

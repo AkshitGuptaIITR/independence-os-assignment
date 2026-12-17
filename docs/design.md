@@ -125,7 +125,7 @@ The list with sources is `RULES` in `asthma_flow/rcm.py` (R01–R13 before appro
 
 ## 11. LLM use
 
-Only `scribe.draft_note` calls Gemini (`google-genai`, `temperature=0`, JSON output validated against `NoteDraft`). Everything after the draft is checked in code. Responses are cached in `llm_cache/` (committed) keyed by model, prompt version and input, so `eval` repeats exactly and runs without a key.
+Only `scribe.draft_note` calls Gemini (`google-genai`, `temperature=0`, JSON output validated against `NoteDraft`). Everything after the draft is checked in code. Responses are cached in `llm_cache/` (committed) keyed by model, prompt version and input, so `eval` repeats exactly and runs without a key. `run_visit` wraps the LLM in a recorder so the raw draft, before `verify_note`, is kept in the trace (section 14).
 
 ## 12. Visit files (`data/visits/*.json`)
 
@@ -152,3 +152,21 @@ One file per synthetic visit. Agents receive everything except `gold`.
 ## 13. Synthea data notes
 
 See `data/synthea_subset/SOURCE.md`. In short: Synthea already records an "Asthma follow-up" visit 1–2 days after each ED visit, so the demo runs Guardian as of the ED date and our transcript is that visit; coverage is replaced by the mock plan; organizations are real hospitals, so claims bill under the synthetic clinic; conditions are SNOMED CT.
+
+## 14. Evals
+
+All scoring is deterministic code against the `gold` labels; no LLM grades the output (ASSUMPTIONS.md B12). Two layers:
+
+| Layer | Code | Question it answers | Decides PASS/FAIL? |
+|---|---|---|---|
+| **Outcome** | `evals.score_note`, `score_workflow`, safety probes (T13) | Is the end result right? Invented, missed and wrong-speaker facts, wrong codes, workflow outcome, safety gates | **Yes**, against the pre-registered limits in `evals/thresholds.yaml` |
+| **Trace** | `pipeline.run_visit` records it (T15); `evals.score_trace` checks it (T16) | Which agent and step did it go wrong in, and which guard let it through? | No: reported only |
+
+**The trace** (`artifacts["trace"]`, also `runs/demo/trace.json`): the raw LLM draft (recorded by a wrapper around the LLM inside `run_visit`), the `agent_message` rows in the order they were sent, the `workflow_event` status changes and the `claim_event` payer responses.
+
+**Steps checked, in order:** `guardian.find_gaps` → `scribe.draft` (the only LLM step) → `scribe.verify_note` → `scribe.build_claim_packet` → `rcm.precheck` → `clinician.approval` → `rcm.submit` → `messages` → `guardian.apply_outcome`. Each step is PASS / FAIL / SKIPPED with its problems.
+
+**Origin and chain.** The first failing step is the origin; later failing steps form the chain. Model errors are expected, so for the LLM step the report also says whether the verifier caught each one:
+- a trap, bad source, wrong speaker or extra code the verifier stopped counts as caught;
+- one it let through fails `scribe.verify_note` as well (`scribe.draft → scribe.verify_note`);
+- a missed fact or missing code can only start in the draft, because the verifier never deletes or adds statements.

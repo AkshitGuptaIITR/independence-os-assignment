@@ -17,6 +17,14 @@ def test_eval_default_refresh_llm() -> None:
     assert args.refresh_llm is False
 
 
+def test_visit_defaults_to_manual_visit() -> None:
+    """Parsing visit without arguments uses the manual test visit and the cache."""
+    args = build_parser().parse_args(["visit"])
+    assert args.command == "visit"
+    assert args.path == "data/manual/m01_manual_37d59dbe.json"
+    assert args.live is False
+
+
 def test_main_no_subcommand_returns_two() -> None:
     """Calling main with no subcommand prints help and returns 2."""
     assert main([]) == 2

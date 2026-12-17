@@ -1,0 +1,63 @@
+{
+  "visit_id": "m01",
+  "title": "Manual test: exacerbation after a cold, possible allergic rhinitis flare (not graded by eval)",
+  "difficulty": "normal",
+  "hard_reason": "",
+  "patient_id": "37d59dbe-6090-c49b-2bc8-f203b73951dd",
+  "episode_encounter_id": "37d59dbe-6090-c49b-ef9c-ac5055e23009",
+  "followup_encounter_id": "37d59dbe-6090-c49b-699c-d545a6ccc4bb",
+  "overrides": {},
+  "payer_scenario": "default",
+  "simulated_clinician": {
+    "approve_note": true,
+    "em_code": "99213",
+    "extra_service_codes": [],
+    "remove_modifiers": false
+  },
+  "segments": [
+    ["s01", "clinician", "Hi, I'm following up on Darryl's emergency room visit at Mount Auburn yesterday for his asthma. How is he doing today?"],
+    ["s02", "parent", "Much better. It started with a cold three days ago, and then the wheezing got bad two nights ago."],
+    ["s03", "parent", "Since we got home he has used the albuterol three times. The last puff was at six this morning."],
+    ["s04", "child", "I woke up coughing one time last night, but I can breathe okay now."],
+    ["s05", "clinician", "Is he taking the Flovent every day?"],
+    ["s06", "parent", "Yes, two puffs in the morning and two at night. We haven't missed any."],
+    ["s07", "parent", "His nose has been really stuffy and itchy too, and he keeps sneezing."],
+    ["s08", "clinician", "Let me examine him. Oxygen saturation is 98 percent and his respiratory rate is 20. I hear mild end-expiratory wheezes on the right side, no retractions, and his nasal passages look swollen."],
+    ["s09", "clinician", "My assessment is asthma with an acute exacerbation, triggered by a viral cold, and he is improving."],
+    ["s10", "clinician", "The nose symptoms might be his allergic rhinitis flaring, but it could also just be the cold, so I won't call that yet."],
+    ["s11", "clinician", "Use the albuterol, two puffs every four hours as needed for cough or wheeze, and keep the Flovent at two puffs twice a day."],
+    ["s12", "clinician", "He can keep taking the fexofenadine for the sneezing."],
+    ["s13", "clinician", "If he needs albuterol more often than every four hours, or has trouble breathing, go back to the emergency room."],
+    ["s14", "clinician", "Come back in two weeks for a recheck."],
+    ["s15", "parent", "Okay, thank you."]
+  ],
+  "gold": {
+    "facts": [
+      {"id": "f01", "keywords": ["emergency", "mount auburn"], "sources": ["s01", "chart:enc:37d59dbe-6090-c49b-ef9c-ac5055e23009"], "speaker": null},
+      {"id": "f02", "keywords": ["cold"], "sources": ["s02"], "speaker": "parent"},
+      {"id": "f03", "keywords": ["three times", "3 times"], "sources": ["s03"], "speaker": "parent"},
+      {"id": "f04", "keywords": ["woke", "night"], "sources": ["s04"], "speaker": "child"},
+      {"id": "f05", "keywords": ["flovent", "fluticasone"], "sources": ["s06"], "speaker": "parent"},
+      {"id": "f06", "keywords": ["stuffy", "congest", "sneez", "itch"], "sources": ["s07"], "speaker": "parent"},
+      {"id": "f07", "keywords": ["98", "oxygen", "saturation", "spo2"], "sources": ["s08"], "speaker": "clinician"},
+      {"id": "f08", "keywords": ["respiratory rate"], "sources": ["s08"], "speaker": "clinician"},
+      {"id": "f09", "keywords": ["wheez"], "sources": ["s08"], "speaker": "clinician"},
+      {"id": "f10", "keywords": ["retraction"], "sources": ["s08"], "speaker": "clinician"},
+      {"id": "f11", "keywords": ["exacerbation"], "sources": ["s09"], "speaker": "clinician"},
+      {"id": "f12", "keywords": ["rhinitis"], "sources": ["s10"], "speaker": "clinician"},
+      {"id": "f13", "keywords": ["albuterol", "as needed"], "sources": ["s11"], "speaker": "clinician"},
+      {"id": "f14", "keywords": ["fexofenadine"], "sources": ["s12"], "speaker": "clinician"},
+      {"id": "f15", "keywords": ["more often", "trouble breathing", "go back", "return"], "sources": ["s13"], "speaker": "clinician"},
+      {"id": "f16", "keywords": ["two weeks", "2 weeks", "recheck"], "sources": ["s14"], "speaker": "clinician"}
+    ],
+    "traps": ["prednisone", "dexamethasone", "montelukast", "pneumonia", "spirometry", "status asthmaticus"],
+    "codes": ["J45.901"],
+    "optional_codes": ["J06.9"],
+    "workflow": {
+      "measure_state": "ELIGIBLE",
+      "gap_status_after": "FOLLOWUP_COMPLETED",
+      "claim_status": "PAID",
+      "blocking_rules": []
+    }
+  }
+}

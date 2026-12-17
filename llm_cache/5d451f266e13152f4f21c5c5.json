@@ -1,0 +1,270 @@
+{
+  "model": "gemini-3.5-flash",
+  "prompt_version": "note-v2",
+  "response": {
+    "statements": [
+      {
+        "section": "S",
+        "text": "Parent reports that the patient is doing better since the emergency room visit on Wednesday.",
+        "source_ids": [
+          "s04"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports that the patient used the albuterol nebulizer twice yesterday and once this morning.",
+        "source_ids": [
+          "s04"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Child reports that she can run again.",
+        "source_ids": [
+          "s05"
+        ],
+        "attributed_to": "child",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports that the patient takes the Pulmicort (budesonide nebulizer) every night.",
+        "source_ids": [
+          "s06"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports that mornings are hard before daycare.",
+        "source_ids": [
+          "s06"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Patient is a 6-year-old female.",
+        "source_ids": [
+          "chart:patient"
+        ],
+        "attributed_to": "chart",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Chart notes history of childhood asthma.",
+        "source_ids": [
+          "chart:cond:233678006"
+        ],
+        "attributed_to": "chart",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Chart notes emergency hospital admission for asthma on 2026-02-18 at Kindred at Home.",
+        "source_ids": [
+          "chart:enc:b9749922-107e-4949-d4ac-ea56ee40aaa0"
+        ],
+        "attributed_to": "chart",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Clinician noted this is a follow-up check after the emergency room visit for asthma on Wednesday.",
+        "source_ids": [
+          "s01"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Chart lists active prescription for epinephrine 0.3 ML auto-injector.",
+        "source_ids": [
+          "chart:med:1870230"
+        ],
+        "attributed_to": "chart",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Chart lists active prescription for loratadine 5 MG chewable tablet.",
+        "source_ids": [
+          "chart:med:665078"
+        ],
+        "attributed_to": "chart",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Chart lists active prescription for budesonide 0.125 MG/ML inhalation suspension.",
+        "source_ids": [
+          "chart:med:616830"
+        ],
+        "attributed_to": "chart",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Chart lists active prescription for albuterol 0.83 MG/ML inhalation solution.",
+        "source_ids": [
+          "chart:med:630208"
+        ],
+        "attributed_to": "chart",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Chart lists allergy to Aspirin.",
+        "source_ids": [
+          "chart:allergy:1191"
+        ],
+        "attributed_to": "chart",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Chart lists allergy to Grass pollen.",
+        "source_ids": [
+          "chart:allergy:256277009"
+        ],
+        "attributed_to": "chart",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Chart lists allergy to House dust mite.",
+        "source_ids": [
+          "chart:allergy:260147004"
+        ],
+        "attributed_to": "chart",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Chart lists allergy to Animal dander.",
+        "source_ids": [
+          "chart:allergy:264287008"
+        ],
+        "attributed_to": "chart",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Chart lists allergy to Cow's milk.",
+        "source_ids": [
+          "chart:allergy:3718001"
+        ],
+        "attributed_to": "chart",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Chart lists allergy to Allergic disposition.",
+        "source_ids": [
+          "chart:allergy:609328004"
+        ],
+        "attributed_to": "chart",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Chart lists allergy to Tree pollen.",
+        "source_ids": [
+          "chart:allergy:782576004"
+        ],
+        "attributed_to": "chart",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Chart lists allergy to Mold.",
+        "source_ids": [
+          "chart:allergy:84489001"
+        ],
+        "attributed_to": "chart",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Oxygen saturation is 98 percent on room air.",
+        "source_ids": [
+          "s07"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Lungs have a faint wheeze at the bases.",
+        "source_ids": [
+          "s07"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Patient is breathing comfortably.",
+        "source_ids": [
+          "s07"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "A",
+        "text": "Clinician assessed asthma with an acute exacerbation, improving.",
+        "source_ids": [
+          "s08"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician instructed to give Pulmicort twice a day, suggesting the morning dose during breakfast.",
+        "source_ids": [
+          "s09"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician instructed to use albuterol nebulizer as needed for wheeze or cough.",
+        "source_ids": [
+          "s10"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician instructed to return in two weeks.",
+        "source_ids": [
+          "s11"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      }
+    ],
+    "diagnoses": [
+      {
+        "icd10": "J45.901",
+        "label": "Unspecified asthma with (acute) exacerbation",
+        "certainty": "confirmed",
+        "source_ids": [
+          "s08"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,297 @@
+{
+  "model": "gemini-3.5-flash",
+  "prompt_version": "note-v2",
+  "response": {
+    "statements": [
+      {
+        "section": "S",
+        "text": "Parent reports patient started coughing and wheezing two nights ago after spending the day at his grandmother's house, who has a cat.",
+        "source_ids": [
+          "s02"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports patient was breathing very fast yesterday morning and was taken to the emergency room.",
+        "source_ids": [
+          "s02"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports patient received breathing treatments and a dose of steroid medicine in the emergency room.",
+        "source_ids": [
+          "s04"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports patient improved after about an hour and was sent home.",
+        "source_ids": [
+          "s04"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports patient has been better since returning home, coughed a bit last night, and slept.",
+        "source_ids": [
+          "s06"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports giving patient albuterol inhaler every four hours, with the last dose around 7:00 AM.",
+        "source_ids": [
+          "s06"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Child reports his chest no longer feels tight and he only coughs a little.",
+        "source_ids": [
+          "s07"
+        ],
+        "attributed_to": "child",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports prescribed Flovent dose is two puffs in the morning and two at night.",
+        "source_ids": [
+          "s09"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports patient has been missing evening doses of Flovent for the last week or so since school ended.",
+        "source_ids": [
+          "s09"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports having a spacer at home, but patient mostly sprays inhaler directly into his mouth.",
+        "source_ids": [
+          "s11"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Child reports breathing out, pushing the inhaler, and breathing in when demonstrating technique.",
+        "source_ids": [
+          "s13"
+        ],
+        "attributed_to": "child",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent asked if patient is permitted to start day camp this week.",
+        "source_ids": [
+          "s16"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Patient is an 8-year-old male.",
+        "source_ids": [
+          "chart:patient"
+        ],
+        "attributed_to": "chart",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Chart documents history of childhood asthma.",
+        "source_ids": [
+          "chart:cond:233678006"
+        ],
+        "attributed_to": "chart",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Chart documents history of atopic dermatitis.",
+        "source_ids": [
+          "chart:cond:24079001"
+        ],
+        "attributed_to": "chart",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Chart documents history of seasonal allergic rhinitis.",
+        "source_ids": [
+          "chart:cond:367498001"
+        ],
+        "attributed_to": "chart",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Chart documents allergy to animal dander.",
+        "source_ids": [
+          "chart:allergy:264287008"
+        ],
+        "attributed_to": "chart",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Chart documents emergency hospital admission for asthma on 2026-06-13.",
+        "source_ids": [
+          "chart:enc:37d59dbe-6090-c49b-ef9c-ac5055e23009"
+        ],
+        "attributed_to": "chart",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Oxygen saturation is 97 percent on room air.",
+        "source_ids": [
+          "s15"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Respiratory rate is 22 breaths per minute.",
+        "source_ids": [
+          "s15"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Physical examination reveals a few scattered wheezes bilaterally with good air movement.",
+        "source_ids": [
+          "s15"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Physical examination reveals no retractions.",
+        "source_ids": [
+          "s15"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "A",
+        "text": "Clinician assessed asthma with an acute exacerbation, which is improving.",
+        "source_ids": [
+          "s17"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician instructed to continue albuterol, two puffs every four hours as needed for cough or wheeze.",
+        "source_ids": [
+          "s18"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician instructed to call or return to the emergency room if albuterol is needed more frequently than every four hours.",
+        "source_ids": [
+          "s18"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician instructed to continue Flovent at two puffs twice daily, including the evening dose.",
+        "source_ids": [
+          "s19"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician instructed to use the spacer with both inhalers.",
+        "source_ids": [
+          "s19"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician provided a written asthma action plan covering green, yellow, and red zones.",
+        "source_ids": [
+          "s20"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician advised keeping patient away from the cat for now due to animal dander allergy.",
+        "source_ids": [
+          "s21"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician advised patient can attend day camp once he is no longer coughing at night.",
+        "source_ids": [
+          "s22"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician scheduled a follow-up visit in four weeks for asthma recheck.",
+        "source_ids": [
+          "s23"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      }
+    ],
+    "diagnoses": [
+      {
+        "icd10": "J45.901",
+        "label": "Unspecified asthma with (acute) exacerbation",
+        "certainty": "confirmed",
+        "source_ids": [
+          "s17"
+        ]
+      }
+    ]
+  }
+}

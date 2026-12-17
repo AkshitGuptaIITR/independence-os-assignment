@@ -35,8 +35,10 @@ Do them in this order. `C` tasks are Claude's (decisions and gold labels), not A
 | T11 | Pipeline and `demo` command | T10, T12 | todo |
 | C2 | Visits v02–v20 with gold labels (8+ hard) | C1 | written (11 hard), awaiting user review |
 | T13 | Eval runner and generated report | T11, C2 | todo |
-| T14 | README and the 15-minute fresh-clone check | T13 | todo |
-| C3 | Research note, design doc review, eval report analysis | T13 | Claude + user |
+| T15 | Capture the trace of each visit | T11 | todo |
+| T16 | Check each agent's trace and find where a failure started | T13, T15 | todo |
+| T14 | README and the 15-minute fresh-clone check | T16 | todo |
+| C3 | Research note, design doc review, eval report analysis | T16 | Claude + user |
 
 ## Card template
 

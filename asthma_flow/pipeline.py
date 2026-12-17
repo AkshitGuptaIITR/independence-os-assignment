@@ -215,7 +215,8 @@ def run_visit(visit: dict, llm, db_path: str = ":memory:", interactive: bool = F
               out_dir: Path | None = None) -> dict:
     """Run the full workflow for one visit and return an artifacts dict (tasks/T11.md):
     {"gap_before", "checklist", "note", "packet", "approval", "claim_result", "outcome",
-     "gap_after", "payer_claim_count"}. If out_dir is given, also write each artifact there."""
+     "gap_after", "payer_claim_count", "trace"} (trace: tasks/T15.md).
+    If out_dir is given, also write each artifact there."""
     if out_dir is not None:
         Path(out_dir).mkdir(parents=True, exist_ok=True)
     if str(db_path) != ":memory:":
