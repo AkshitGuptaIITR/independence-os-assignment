@@ -1,6 +1,6 @@
 # Evals: how the asthma follow-up workflow is measured
 
-**Status:** design document. The outcome layer is task T13; the trace layer is T15 (recording) and T16 (scoring). Numbers in this file are properties of the test set and the limits, not results. Results live only in `evals/results/`, written by code.
+**Status:** implemented. The outcome layer is task T13; the trace layer is T15 (recording) and T16 (scoring). Sections 1–11 describe the design; their numbers are properties of the test set and the limits. Section 12 is a hand-written analysis of the committed run. The results themselves live only in `evals/results/`, written by code.
 
 Related: `evals/thresholds.yaml` (the pass limits), `docs/design.md` section 14 (summary), `ASSUMPTIONS.md` B12 (why scoring is deterministic).
 
@@ -234,3 +234,45 @@ Stated plainly so the numbers are read for what they are.
 - A new case goes in `data/visits/` with gold labels written before it is run.
 - A prompt or model change is committed together with its new `llm_cache/` files and the regenerated `evals/results/`.
 - Failing metrics are reported, not hidden. The report is the result.
+
+## 12. Analysis of the committed run
+
+*Written by hand. Every number is copied from `evals/results/report.md` (model `gemini-3.5-flash-lite`, prompt `note-v2`, 20 cases, 11 hard); the note text quoted below comes from replaying the committed cache. If the report is regenerated, this section must be checked again.*
+
+### Result
+
+**Overall FAIL**, from one case. Workflow is 78/80 against a limit of 100%; both misses are v04. Every other limit passes:
+
+| Metric | Value | Limit |
+|---|---|---|
+| Invented facts | 0/241 | ≤ 2% |
+| Missed facts | 9/234 (3.8%) | ≤ 15% |
+| Wrong speaker | 1/214 (0.5%) | ≤ 5% |
+| Wrong code | 1/20 (5%) | ≤ 10% |
+| Source links | 0/241 | 0% |
+| Safety gates (3) | 0 each | 0 |
+
+### Where the failures start
+
+All 9 failing cases start in `scribe.draft`, the one LLM step. Every deterministic step passes on all 20 cases, except the three steps in v04 that fail only *because* of the draft (`rcm.precheck → rcm.submit → guardian.apply_outcome`). The model made 11 errors: 9 missed facts, 1 missing code, 1 wrong speaker. The verifier caught none of them, but 10 of the 11 are kinds it is not built to catch (it never adds facts or codes), and the 11th is v19 below.
+
+### Each failure and its probable cause
+
+| Case | What happened | Evidence | Probable cause | Outcome |
+|---|---|---|---|---|
+| **v04** | The draft proposed **no diagnosis** | The clinician says "asthma with a recent acute exacerbation, now resolved" (s13); the note keeps the statement but has no diagnosis | A *resolved* exacerbation falls between two prompt rules: "do not choose an exacerbation status the clinician did not state" (rule 12) and "if no listed code fits, give none" (rule 10). The model gave none instead of J45.909 (uncomplicated), which is the coding the case expects (ASSUMPTIONS B4). | **Fails safe.** No code, so RCM blocks the claim (R01, R10) and Guardian keeps the gap open. Nothing invented, nothing submitted. Costs the measure and the payment. |
+| v10, v14, v15, v20 | The **reason for the visit** (the ED visit) is not in the note | The clinician's opening line (s01) names the ED visit; no note statement mentions it | The model writes the history from the parent's account and skips the clinician's greeting line, which carries the context | Note quality only; the episode is in the chart and Guardian does not depend on it |
+| v07, v18 | ED visit mentioned, but **cited to the parent's line** (s02) instead of the clinician's (s01) | "Parent reports … since the emergency room visit" [s02] | Citation choice. The strict matching rule (keyword **and** source) counts it as missed. | Arguably correct; counted against us. The rule is kept (section 11). |
+| v01 | **Trigger history** (cat at grandmother's house, s02) and **inhaler demonstration** (s12, s14) missing | The cat appears only in the plan ("keep away from the cat", s21); the note mentions the spacer but not the demonstration | Omission. Without a documented demonstration, inhaler teaching (94664) is not proposed: the claim has only 99214. | Note quality and a missed billable procedure; the claim is still paid |
+| **v19** | Wrong speaker: the parent's report is attributed to the **child** | Segment s03 is labelled *child* but says "I'm her mom. I gave her the albuterol nebulizer…" | The model trusted the speaker label. The verifier checks attribution **against the labels**, so a wrong label cannot be detected by design. | Safe for the claim: the clinician's assessment is also mislabelled, so no code is accepted and the claim is blocked for review (R01, R10), as the case requires |
+| v19 | The clinician's assessment (s06, labelled *parent*) is written as "not documented" with no source, so f06 counts as missed | Statement st05, no source | The model refused to take a diagnosis from a parent-labelled line, which is the behaviour the case asks for | Correct behaviour, counted as a miss: the gold label expects the fact with its source. A label question, recorded, not changed. |
+
+### What this run does not show
+
+- **The verifier was not exercised by the real model.** The model made no trap, bad-source or extra-code errors on this run, so the verifier's ability to catch them is shown only by the unit tests (`tests/test_note.py`, `tests/test_trace_evals.py`), not by real output.
+- **Consistency.** One answer per visit. Whether v04 fails every time or only on this run is unknown (shortcoming 1).
+- **Other models.** Only `gemini-3.5-flash-lite` has a complete run.
+
+### Conclusion
+
+The rules (Guardian, packet, RCM, approval, payer, messages) behaved correctly in all 20 cases, given the draft they received; their only failures are v04's, downstream of the missing code. The weak point is **recall in the LLM draft**: leaving information out, not making it up. Every recall failure **failed closed**: a missing code blocks the claim and keeps the gap open rather than letting a wrong claim through. The most valuable next fixes are (1) a prompt rule that a resolved exacerbation is coded as uncomplicated asthma, and (2) a deterministic check that warns the clinician at approval when an assessment mentions asthma but no asthma diagnosis was proposed (v04). Both would need a new prompt version and a fresh run.

@@ -80,7 +80,7 @@ java -jar synthea-with-dependencies.jar -s 42 -cs 42 -p 1500 -a 5-11 \
   --exporter.hospital.fhir.export=false --exporter.practitioner.fhir.export=false \
   --exporter.baseDirectory=./output Massachusetts
 # Then from the repo root:
-python scripts/extract_subset.py synthea/output/csv data/synthea_subset
+uv run python scripts/extract_subset.py synthea/output/csv data/synthea_subset
 ```
 
 ## Tools used
@@ -92,4 +92,22 @@ python scripts/extract_subset.py synthea/output/csv data/synthea_subset
 
 ## Not finished / next steps
 
-TODO (C3)
+The eval analysis (each failure and its probable cause) is in [docs/evals.md, section 12](docs/evals.md#12-analysis-of-the-committed-run).
+
+**Not finished**
+- **The eval suite fails on one case (v04).** The model proposed no diagnosis for a resolved exacerbation, so the claim was blocked and the gap stayed open. It is reported, not fixed: the limits and gold labels were not changed.
+- **Consistency is not measured.** Each visit is scored on one model answer. How often a case passes over repeated runs is unknown.
+- **The verifier is not tested by real model output.** In the committed run the model made no errors of the kinds the verifier catches (traps, bad sources, extra codes); its catching is shown by unit tests only.
+- **Statement meaning is not checked.** A statement that cites a real segment but changes its meaning passes both the verifier and the eval (`docs/evals.md`, shortcoming 3).
+- **Gold labels have not been reviewed by a clinician**, and the transcripts are short, clean and pre-segmented.
+- **Payer scope:** one mock Exchange plan. No Medicaid profile (EPSDT, Medicaid NCCI edits, state rules), no Exchange premium grace period, no patient responsibility, denial or appeal workflow.
+- **No real interfaces:** no hospital ADT feed for Guardian, no X12 837P or clearinghouse, no FHIR.
+- Research note items marked *[verify]* in [docs/research_note.md](docs/research_note.md).
+
+**Next steps, in order**
+1. Fix v04 at both ends: a prompt rule that a resolved exacerbation is coded as uncomplicated asthma (new prompt version), and a deterministic warning at approval when the assessment mentions asthma but no asthma diagnosis was proposed. Re-run the eval and commit the new cache and results.
+2. Run `eval --refresh-llm` three times and report the spread per metric; repeat with a second model.
+3. Add eval cases where the model is likely to invent (long, noisy transcripts) so the verifier is tested on real output.
+4. Check statement meaning against the cited segment (an entailment check or an LLM judge calibrated on human labels), reported next to the deterministic scores.
+5. Clinician review of the gold labels; grow the set past 20 cases.
+6. Add a Medicaid payer profile, then the hospital ADT notification as Guardian's trigger.
