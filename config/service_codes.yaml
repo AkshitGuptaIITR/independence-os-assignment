@@ -9,7 +9,7 @@ codes:
   "99495": {label: "Transitional care management, moderate complexity", kind: tcm}
   "99496": {label: "Transitional care management, high complexity", kind: tcm}
   "94664": {label: "Inhaler technique demonstration and evaluation", kind: procedure,
-            plan_keywords: ["inhaler technique", "spacer", "show me how", "demonstrat"]}
+            plan_keywords: ["inhaler technique", "show me how", "demonstrat"]}   # not bare "spacer": an instruction to use one is not a documented demonstration
   "94010": {label: "Spirometry", kind: procedure, plan_keywords: ["spirometry"]}
 modifiers:
   "25": Significant, separately identifiable office visit on the same day as a procedure

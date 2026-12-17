@@ -83,7 +83,9 @@ _NUMBER_WORD_MAP = {
     "9": ("nine",),
     "10": ("ten",),
 }
-_NUM_TOKEN_RE = re.compile(r"(?<![A-Za-z\d.])\d+(?:\.\d+)?(?![A-Za-z\d])")
+_NUM_TOKEN_RE = re.compile(
+    r"(?<![A-Za-z\d.:])(?:\d{1,2}:\d{2}(?=(?:am|pm)?(?![A-Za-z\d:]))|\d+(?:\.\d+)?(?![A-Za-z\d:]))"
+)
 _ASK_ITEMS = (
     "Symptoms since the ED visit: cough, wheeze, breathlessness, night waking, activity limits",
     "Reliever use since discharge: how often",
@@ -347,11 +349,27 @@ def _statement_content_supported(text: str, source_blob: str, med_names: tuple[s
 
     src_nums = _NUM_TOKEN_RE.findall(src_low)
     src_ints = {str(int(n)) for n in src_nums if n.isdigit()}
+    src_times = {
+        f"{int(h)}:{m}"
+        for n in src_nums if ":" in n
+        for h, m in [n.split(":", 1)]
+    }
     for num in _NUM_TOKEN_RE.findall(stmt_low):
         if num in src_nums:
             continue
         if num.isdigit() and str(int(num)) in src_ints:
             continue
+        if ":" in num:
+            hour_s, minute_s = num.split(":", 1)
+            hour_key = str(int(hour_s))
+            if f"{int(hour_s)}:{minute_s}" in src_times:
+                continue
+            if minute_s == "00" and (
+                hour_key in src_ints
+                or any(re.search(rf"\b{w}\b", src_low) for w in _NUMBER_WORD_MAP.get(hour_key, ()))
+            ):
+                continue
+            return False
         word_alts = _NUMBER_WORD_MAP.get(num, ())
         if any(re.search(rf"\b{w}\b", src_low) for w in word_alts):
             continue

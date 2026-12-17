@@ -136,6 +136,7 @@ Last updated: 2026-12-17
 - CPT is owned by the AMA. The repository holds only the few code numbers the mock payer accepts, with our own short labels and no AMA descriptors.
 - CPT data is not used for model training or bulk prompting.
 - The system does not choose the office visit level. It proposes candidates with the supporting documentation, and the clinician confirms.
+- A procedure code is proposed only when a plan statement documents that it was done. For 94664 (inhaler teaching), "use the spacer" is an instruction, not a documented demonstration, so the bare word "spacer" does not trigger it.
 - The child is assumed to be an established patient, which is checked against the Synthea visit history.
 
 **B6. Measure value sets.** NCQA's value sets are licensed, so we use small mock value sets and label them as mock. The asthma diagnosis set uses the ICD-10-CM J45 codes listed in NCQA's public-comment draft (B1, source 4).

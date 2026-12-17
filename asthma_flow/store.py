@@ -194,7 +194,60 @@ def apply_overrides(con: sqlite3.Connection, visit: dict) -> None:
     - coverage_end "YYYY-MM-DD": end the patient's coverage on that date and delete later periods.
     - no_coverage true: delete all coverage rows for the patient.
     """
-    raise NotImplementedError("T12")
+    overrides = visit.get("overrides") or {}
+    followup_id = visit["followup_encounter_id"]
+    patient_id = visit["patient_id"]
+
+    followup_date = overrides.get("followup_date")
+    if followup_date:
+        target_date = date.fromisoformat(followup_date)
+        enc = con.execute(
+            "SELECT started_at, ended_at FROM encounter WHERE encounter_id = ?",
+            (followup_id,),
+        ).fetchone()
+        if enc is None:
+            raise ValueError(f"Encounter not found: {followup_id}")
+        delta = target_date - date.fromisoformat(enc["started_at"][:10])
+        new_started = f"{followup_date}{enc['started_at'][10:]}"
+        new_ended = (
+            f"{(date.fromisoformat(enc['ended_at'][:10]) + delta).isoformat()}{enc['ended_at'][10:]}"
+            if enc["ended_at"] else None
+        )
+        con.execute(
+            "UPDATE encounter SET started_at = ?, ended_at = ? WHERE encounter_id = ?",
+            (new_started, new_ended, followup_id),
+        )
+        log_event(con, "ehr_override", followup_id, None, "followup_date", str(followup_date))
+
+    followup_class = overrides.get("followup_class")
+    if followup_class:
+        pos = cfg("service_codes")["encounter_class_to_pos"].get(followup_class)
+        cur = con.execute(
+            "UPDATE encounter SET encounter_type = ?, place_of_service = ? WHERE encounter_id = ?",
+            (followup_class, pos, followup_id),
+        )
+        if cur.rowcount == 0:
+            raise ValueError(f"Encounter not found: {followup_id}")
+        log_event(con, "ehr_override", followup_id, None, "followup_class", str(followup_class))
+
+    coverage_end = overrides.get("coverage_end")
+    if coverage_end:
+        date.fromisoformat(coverage_end)
+        con.execute(
+            "DELETE FROM coverage WHERE patient_id = ? AND substr(period_start, 1, 10) > ?",
+            (patient_id, coverage_end),
+        )
+        con.execute(
+            "UPDATE coverage SET period_end = ? "
+            "WHERE patient_id = ? AND substr(period_start, 1, 10) <= ? "
+            "AND (period_end IS NULL OR substr(period_end, 1, 10) > ?)",
+            (coverage_end, patient_id, coverage_end, coverage_end),
+        )
+        log_event(con, "ehr_override", patient_id, None, "coverage_end", str(coverage_end))
+
+    if overrides.get("no_coverage"):
+        con.execute("DELETE FROM coverage WHERE patient_id = ?", (patient_id,))
+        log_event(con, "ehr_override", patient_id, None, "no_coverage", "true")
 
 
 def load_transcript(con: sqlite3.Connection, visit: dict) -> list[TranscriptSegment]:
@@ -203,4 +256,22 @@ def load_transcript(con: sqlite3.Connection, visit: dict) -> list[TranscriptSegm
     Visit segments are [segment_id, speaker, text]; encounter_id = visit["followup_encounter_id"];
     start_ms = index * 8000, end_ms = start_ms + 7000.
     """
-    raise NotImplementedError("T12")
+    encounter_id = visit["followup_encounter_id"]
+    segments = [
+        TranscriptSegment(
+            segment_id=seg_id,
+            encounter_id=encounter_id,
+            speaker=speaker,
+            start_ms=idx * 8000,
+            end_ms=idx * 8000 + 7000,
+            text=text,
+        )
+        for idx, (seg_id, speaker, text) in enumerate(visit["segments"])
+    ]
+    con.executemany(
+        "INSERT INTO transcript_segment (segment_id, encounter_id, speaker, start_ms, end_ms, text) "
+        "VALUES (?, ?, ?, ?, ?, ?)",
+        [(s.segment_id, s.encounter_id, s.speaker, s.start_ms, s.end_ms, s.text) for s in segments],
+    )
+    con.commit()
+    return segments

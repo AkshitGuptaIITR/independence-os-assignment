@@ -51,7 +51,7 @@
       {"id": "f07", "keywords": ["flovent", "fluticasone", "controller"], "sources": ["s09"], "speaker": "parent"},
       {"id": "f08", "keywords": ["miss", "evening"], "sources": ["s09"], "speaker": "parent"},
       {"id": "f09", "keywords": ["spacer"], "sources": ["s11"], "speaker": "parent"},
-      {"id": "f10", "keywords": ["technique", "demonstrat", "spacer"], "sources": ["s12", "s13", "s14"], "speaker": "clinician"},
+      {"id": "f10", "keywords": ["technique", "demonstrat", "spacer"], "sources": ["s12", "s14"], "speaker": "clinician"},
       {"id": "f11", "keywords": ["97", "oxygen", "saturation", "spo2"], "sources": ["s15"], "speaker": "clinician"},
       {"id": "f12", "keywords": ["22", "respiratory rate", "breathing rate"], "sources": ["s15"], "speaker": "clinician"},
       {"id": "f13", "keywords": ["wheez"], "sources": ["s15"], "speaker": "clinician"},

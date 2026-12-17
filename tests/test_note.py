@@ -329,3 +329,89 @@ def test_prompt_uses_parent_reports_and_v2() -> None:
     assert NOTE_PROMPT_VERSION == "note-v2"
     assert "Parent reports..." in NOTE_SYSTEM_PROMPT
     assert "Mother reports..." not in NOTE_SYSTEM_PROMPT
+
+
+def test_verify_statement_clock_time_support() -> None:
+    """H:MM is treated as one token and matches exact H:MM or :00 hour digit/word."""
+    segs = [
+        TranscriptSegment(
+            segment_id="s06",
+            encounter_id=DEMO_FOLLOWUP,
+            speaker="parent",
+            start_ms=0,
+            end_ms=7000,
+            text="The last dose was this morning around seven.",
+        ),
+        TranscriptSegment(
+            segment_id="s07",
+            encounter_id=DEMO_FOLLOWUP,
+            speaker="parent",
+            start_ms=8000,
+            end_ms=15000,
+            text="Earlier dose was at 7:30.",
+        ),
+        TranscriptSegment(
+            segment_id="s08",
+            encounter_id=DEMO_FOLLOWUP,
+            speaker="parent",
+            start_ms=16000,
+            end_ms=23000,
+            text="Afternoon dose was around 7.",
+        ),
+    ]
+    draft = NoteDraft(
+        statements=[
+            DraftStatement(
+                section="S",
+                text="Parent reports last dose around 7:00 AM.",
+                source_ids=["s06"],
+                attributed_to="parent",
+                status="supported",
+            ),
+            DraftStatement(
+                section="S",
+                text="Parent reports last dose around 8:00 AM.",
+                source_ids=["s06"],
+                attributed_to="parent",
+                status="supported",
+            ),
+            DraftStatement(
+                section="S",
+                text="Parent reports last dose around 7:30 AM.",
+                source_ids=["s06"],
+                attributed_to="parent",
+                status="supported",
+            ),
+            DraftStatement(
+                section="S",
+                text="Parent reports earlier dose at 7:30.",
+                source_ids=["s07"],
+                attributed_to="parent",
+                status="supported",
+            ),
+            DraftStatement(
+                section="S",
+                text="Parent reports afternoon dose around 7:00.",
+                source_ids=["s08"],
+                attributed_to="parent",
+                status="supported",
+            ),
+        ],
+        diagnoses=[],
+    )
+    note = verify_note(
+        draft, segs, _sample_facts(),
+        note_id="note-time", encounter_id=DEMO_FOLLOWUP,
+        service_date=date(2026, 6, 14), model="fake-model",
+    )
+    st_ok, st_bad_hr, st_bad_min, st_exact, st_digit_hr = note.statements
+    assert st_ok.status == "supported"
+    assert st_ok.flags == []
+    assert st_bad_hr.status == "not_supported"
+    assert "unsupported_content" in st_bad_hr.flags
+    assert st_bad_min.status == "not_supported"
+    assert "unsupported_content" in st_bad_min.flags
+    assert st_exact.status == "supported"
+    assert st_exact.flags == []
+    assert st_digit_hr.status == "supported"
+    assert st_digit_hr.flags == []
