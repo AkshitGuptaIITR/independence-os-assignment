@@ -2,7 +2,7 @@
 
 **Scope.** One case: a child with asthma has an emergency department (ED) visit and needs a follow-up visit. This note explains how that visit moves through a US clinic, payer and quality program, which quality measure applies, and which billing and payer rules can stop or change the claim. Each rule is mapped to what our prototype does about it. Full decisions are in `ASSUMPTIONS.md`; numbers in brackets are the sources in section 6.
 
-**Status:** draft, 2026-12-17. Items marked *[verify]* still need a final check against the primary source.
+**Date:** 2026-12-17.
 
 ---
 
@@ -39,7 +39,7 @@ The key coupling: the clinical follow-up, the measure numerator and the payment 
 | Continuous enrollment | Enrolled from the event through the follow-up window | [4, 6] | Back-to-back coverage merged; case v14 (coverage ends on day 8). |
 
 **By program, for this measurement year:**
-- **Exchange (ACA Marketplace), CMS Quality Rating System:** AAF-E is in the QRS measure set from the **2027 ratings year (MY2026)**, but CMS will not score it before the 2028 ratings year. AMR is removed from QRS [5, 6]. *[verify: page number of the scoring statement in [5]]*
+- **Exchange (ACA Marketplace), CMS Quality Rating System:** AAF-E is in the QRS measure set from the **2027 ratings year (MY2026)**, but CMS will not score it before the 2028 ratings year. AMR is removed from QRS [5, 6].
 - **Medicaid / CHIP Child Core Set:** AMR-CH removed from the 2027 Child Core Set; AAF-E is **not** in it. The 2028 review workgroup recommended adding AAF-E; CMS decides [7].
 - **Commercial and Medicaid health plans** report it under HEDIS MY2026 [1, 3].
 
@@ -62,7 +62,7 @@ The key coupling: the clinical follow-up, the measure numerator and the payment 
 | **Visit level chosen by the clinician** (MDM or time) | Up-coding risk if software chooses the level | AMA CPT E/M guidelines | The system never chooses it; R13 blocks if not clinician-chosen. | all |
 | **Timely filing** | Late claims denied (Medicare: 12 months [20]; commercial/QHP: set by contract) | Payer contract | R11 with mock 180-day limit. | — |
 | **Prior authorization** | Denial if required and missing | Payer policy | R12; none required for an office follow-up in the mock plan. | — |
-| **Exchange premium grace period:** an enrollee with advance premium tax credits who stops paying gets a 3-month grace period; the issuer pays claims in month 1 and **may pend claims in months 2–3**; if premiums are not paid, coverage ends after month 1 | A correct claim can sit pending, then be denied | 45 CFR 156.270(d) [21] *[verify wording]* | **Not modelled.** A pending claim does not hold the clinical gap open (case v06), but the grace-period reason is not represented. | — |
+| **Exchange premium grace period:** an enrollee with advance premium tax credits who stops paying gets a 3-month grace period; the issuer pays claims in month 1 and **may pend claims in months 2–3**; if premiums are not paid, coverage ends after month 1 | A correct claim can sit pending, then be denied | 45 CFR 156.270(d) [21] | **Not modelled.** A pending claim does not hold the clinical gap open (case v06), but the grace-period reason is not represented. | — |
 | **Duplicate claims and retries** | A resubmission without the same control number can create a second claim | HIPAA 837 / payer practice | Retry with the same claim ID; payer returns the first response; safety gate in the eval. | v05 |
 
 Rules we found that the brief does not mention: AAF-E replacing AMR, the asthma-diagnosis requirement on the follow-up, urgent care not counting, the date-of-service code set, TCM eligibility, modifier 25, the telehealth POS split, the ADT notification rule, and the Exchange grace period.

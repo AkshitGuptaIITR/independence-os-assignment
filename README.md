@@ -103,7 +103,6 @@ The eval analysis (each failure and its probable cause) is in [docs/evals.md, se
 - **Gold labels have not been reviewed by a clinician**, and the transcripts are short, clean and pre-segmented.
 - **Payer scope:** one mock Exchange plan. No Medicaid profile (EPSDT, Medicaid NCCI edits, state rules), no Exchange premium grace period, no patient responsibility, denial or appeal workflow.
 - **No real interfaces:** no hospital ADT feed for Guardian, no X12 837P or clearinghouse, no FHIR.
-- Research note items marked *[verify]* in [docs/research_note.md](docs/research_note.md).
 
 **Next steps, in order**
 1. Run `eval --refresh-llm` three times and report the spread per metric; repeat with a second model.

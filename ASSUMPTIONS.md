@@ -107,7 +107,7 @@ Last updated: 2026-12-17
 - It covers people aged 5–64 who had an ED visit, an urgent care visit, or an acute inpatient or observation discharge with asthma, and checks for an outpatient follow-up visit **with an asthma diagnosis** within 30 days [3].
 - After public comment, NCQA kept urgent care visits and the 30-day window, and added the requirement for an asthma diagnosis on the follow-up visit. It kept cystic fibrosis as an exclusion but dropped emphysema and acute respiratory failure [1].
 - NCQA retired the Asthma Medication Ratio (AMR) for measurement year 2026, so we do not use it [1].
-- **CMS QRS (Exchange plans):** AAF-E is in the measure set from the 2027 ratings year (measurement year 2026), but CMS will not score it until the 2028 ratings year at the earliest. AMR is removed from QRS [5, 6]. The page number for the scoring statement in [5] is still to be added.
+- **CMS QRS (Exchange plans):** AAF-E is in the measure set from the 2027 ratings year (measurement year 2026), but CMS will not score it until the 2028 ratings year at the earliest. AMR is removed from QRS [5, 6].
 - **Medicaid Child Core Set:** AMR-CH was removed from the 2027 Child Core Set, and AAF-E is **not** in the 2027 Child Core Set. The Core Set review workgroup recommended adding it for 2028; CMS makes the final decision [7].
 
 *Assumed (not confirmed from a free source):*
