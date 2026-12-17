@@ -12,7 +12,7 @@ from pydantic import BaseModel, ValidationError
 
 from .config import CACHE
 
-DEFAULT_MODEL = "gemini-2.5-flash"   # override with GEMINI_MODEL in .env
+DEFAULT_MODEL = "gemini-3.5-flash-lite"   # override with GEMINI_MODEL in .env
 _RETRY_CODES = (429, 500, 503)
 _RETRY_DELAYS = (2, 4)
 

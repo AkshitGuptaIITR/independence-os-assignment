@@ -1,0 +1,127 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "prompt_version": "note-v2",
+  "response": {
+    "statements": [
+      {
+        "section": "S",
+        "text": "Parent reports the patient was in the emergency room on Sunday for an asthma attack.",
+        "source_ids": [
+          "s01",
+          "chart:enc:7caa3df3-39d1-1ff3-f3af-b9a849a78eb9"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports the patient had been coughing at night for a couple of weeks prior to the emergency room visit.",
+        "source_ids": [
+          "s02"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports they stopped the budesonide in April because the patient was doing well and it ran out, and they did not refill it.",
+        "source_ids": [
+          "s04"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Child reports using the albuterol only when coughing.",
+        "source_ids": [
+          "s05"
+        ],
+        "attributed_to": "child",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports the patient used the albuterol nebulizer almost every night for the last two weeks.",
+        "source_ids": [
+          "s06"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Clinician observed oxygen saturation is 97 percent on room air.",
+        "source_ids": [
+          "s07"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Clinician observed scattered wheezes on both sides.",
+        "source_ids": [
+          "s07"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "A",
+        "text": "Clinician assessed asthma with an acute exacerbation, noting the patient has been without controller medicine since April which likely contributed.",
+        "source_ids": [
+          "s08"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician instructed to restart the budesonide nebulizer twice a day every day, even when well, and stated a new prescription is being sent.",
+        "source_ids": [
+          "s09"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician instructed to use the albuterol nebulizer every four hours as needed.",
+        "source_ids": [
+          "s10"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician stated they are updating the medication list to show the gap since April.",
+        "source_ids": [
+          "s11"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician instructed the patient to return in four weeks to see how she is doing back on the budesonide.",
+        "source_ids": [
+          "s12"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      }
+    ],
+    "diagnoses": [
+      {
+        "icd10": "J45.901",
+        "label": "Unspecified asthma with (acute) exacerbation",
+        "certainty": "confirmed",
+        "source_ids": [
+          "s08"
+        ]
+      }
+    ]
+  }
+}

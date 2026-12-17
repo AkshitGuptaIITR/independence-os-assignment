@@ -1,0 +1,135 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "prompt_version": "note-v2",
+  "response": {
+    "statements": [
+      {
+        "section": "S",
+        "text": "Parent reports a runny nose and cough for three days.",
+        "source_ids": [
+          "s02"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports an emergency room visit for asthma early yesterday morning.",
+        "source_ids": [
+          "s02"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports the patient was given breathing treatments in the ER and has been on the albuterol nebulizer every four hours since.",
+        "source_ids": [
+          "s03"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Child reports a drippy nose.",
+        "source_ids": [
+          "s04"
+        ],
+        "attributed_to": "child",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports no fever and that the patient is eating and drinking fine.",
+        "source_ids": [
+          "s06"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Temperature is 98.6.",
+        "source_ids": [
+          "s07"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Nose has clear drainage.",
+        "source_ids": [
+          "s07"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Throat is a little red.",
+        "source_ids": [
+          "s07"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Ears look normal.",
+        "source_ids": [
+          "s07"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Lungs sound clear today with no wheezing and comfortable breathing.",
+        "source_ids": [
+          "s08"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "A",
+        "text": "Clinician assesses an acute upper respiratory infection, a common cold.",
+        "source_ids": [
+          "s09"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician recommends using saline drops in the nose, giving plenty of fluids, and a spoon of honey at night for the cough.",
+        "source_ids": [
+          "s10"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician instructs to keep giving usual nebulizer medicines.",
+        "source_ids": [
+          "s11"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      }
+    ],
+    "diagnoses": [
+      {
+        "icd10": "J06.9",
+        "label": "Acute upper respiratory infection, unspecified",
+        "certainty": "confirmed",
+        "source_ids": [
+          "s09"
+        ]
+      }
+    ]
+  }
+}

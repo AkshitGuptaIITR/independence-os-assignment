@@ -1,0 +1,118 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "prompt_version": "note-v2",
+  "response": {
+    "statements": [
+      {
+        "section": "S",
+        "text": "Parent reports Myong was seen in the emergency room early yesterday morning for asthma after waking up at about three in the morning coughing and wheezing and couldn't settle, and they gave her breathing treatments.",
+        "source_ids": [
+          "s01",
+          "s02"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports Myong has been better since getting home, playing, but still coughs when she laughs.",
+        "source_ids": [
+          "s04"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Child reports her tummy hurt when she was coughing.",
+        "source_ids": [
+          "s05"
+        ],
+        "attributed_to": "child",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports Myong is using albuterol every four hours since yesterday and the budesonide at night, and sometimes forgets the morning dose.",
+        "source_ids": [
+          "s07"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Clinician observed oxygen saturation is 97 percent on room air.",
+        "source_ids": [
+          "s08"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Clinician observed a faint wheeze on the right side and that she is breathing comfortably.",
+        "source_ids": [
+          "s08"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "A",
+        "text": "Clinician assessed asthma with an acute exacerbation, improving.",
+        "source_ids": [
+          "s09"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician instructed to give the budesonide nebulizer twice a day, morning and night, and suggested setting a phone alarm for the morning dose.",
+        "source_ids": [
+          "s10"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician instructed to keep the albuterol nebulizer every four hours as needed for the next two days, then only when she's coughing or wheezing.",
+        "source_ids": [
+          "s11"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician instructed to go back to the emergency room if she is working hard to breathe or the albuterol isn't lasting four hours.",
+        "source_ids": [
+          "s12"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician would like to see her again in two weeks.",
+        "source_ids": [
+          "s13"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      }
+    ],
+    "diagnoses": [
+      {
+        "icd10": "J45.901",
+        "label": "Unspecified asthma with (acute) exacerbation",
+        "certainty": "confirmed",
+        "source_ids": [
+          "s09"
+        ]
+      }
+    ]
+  }
+}

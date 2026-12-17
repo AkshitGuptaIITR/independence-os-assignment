@@ -72,11 +72,15 @@ Last updated: 2026-12-17
 
 **Tooling.** Python dependencies are managed with **uv** (`pyproject.toml`, `uv.lock`); every command runs through `uv run`. The code is written with Antigravity as the coding agent and Claude Code for design and review; the README states both.
 
+**Model.** Default `gemini-3.5-flash-lite` (`llm.DEFAULT_MODEL`), chosen for free-tier quota: `gemini-3.6-flash` (20 requests a day) ran out after 13 of the 20 visits, while the lite model completed a full run. The committed cache is recorded with the default, so a fresh clone replays it without a key. Answers from other models stay in the cache for comparison.
+
 **What the system does.**
 - The model name and version are recorded in the README and saved with every LLM response.
 - Responses are cached by a hash of the model, prompt version and input. The cache is committed, so the eval command repeats the same results and runs without an API key. A flag forces fresh calls.
 - Transcript and chart text is treated as untrusted input, never as instructions to the model. One eval case includes an instruction hidden in a transcript.
-- The LLM drafts the note and the wording of the checklist. Code checks, care-gap logic and claim edits are rules in code.
+- The LLM drafts the note and proposes its diagnoses (`scribe.draft_note`, one call per visit). The pre-visit checklist, the note checks, care-gap logic and claim edits are rules in code.
+- **Why only one LLM step.** "Agent" here means a role with its own responsibility, state and data contract, not "something that calls an LLM". The LLM is used only where the input is free-form language: the visit conversation. Guardian's job (AAF-E eligibility, windows, exclusions) and RCM's job (coverage, code validity, billing edits, submission, retries) are published rules over structured data; an LLM there would add errors and cost without adding ability, and an LLM-written code on a claim is the brief's automatic-fail case. Keeping the LLM in one step also makes it measurable: the eval can say whether an error came from the model or from code (`docs/evals.md`).
+- **Would change if** an agent gets free-text input: Guardian reading exclusions from unstructured notes, or RCM reading payer denial letters and drafting appeals. Those would be LLM steps with their own checks in code and their own eval cases.
 
 **Production note.** Real patient data would need a Business Associate Agreement with the LLM vendor, access controls and audit logging. This prototype does not claim HIPAA compliance.
 

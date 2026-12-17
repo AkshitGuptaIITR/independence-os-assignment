@@ -1,0 +1,137 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "prompt_version": "note-v2",
+  "response": {
+    "statements": [
+      {
+        "section": "S",
+        "text": "Child reports trouble breathing after playing in a bounce house at her party.",
+        "source_ids": [
+          "s02"
+        ],
+        "attributed_to": "child",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports that running around in the cold weather triggered the breathing difficulty, leading to an emergency room visit two weeks ago where she received breathing treatments and was discharged the same day.",
+        "source_ids": [
+          "s01",
+          "s03"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports no night coughing for over a week and that the child is back at gym class.",
+        "source_ids": [
+          "s05"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports albuterol nebulizer has not been needed since last Tuesday.",
+        "source_ids": [
+          "s07"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports budesonide nebulizer is taken every morning and every night with no misses.",
+        "source_ids": [
+          "s09"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Child asks if she can use an inhaler instead of a mask.",
+        "source_ids": [
+          "s10"
+        ],
+        "attributed_to": "child",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Oxygen saturation is 99 percent on room air.",
+        "source_ids": [
+          "s12"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Lungs are clear with no wheezing on exam.",
+        "source_ids": [
+          "s12"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Emergency hospital admission for asthma on 2026-10-17.",
+        "source_ids": [
+          "chart:enc:46ee9d82-b52c-856d-f035-34a0a2128388"
+        ],
+        "attributed_to": "chart",
+        "status": "supported"
+      },
+      {
+        "section": "A",
+        "text": "Clinician assesses asthma with a recent acute exacerbation, now resolved.",
+        "source_ids": [
+          "s13"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "A",
+        "text": "Clinician assesses asthma as well controlled today.",
+        "source_ids": [
+          "s13"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician instructs to continue budesonide nebulizer twice a day and albuterol nebulizer as needed.",
+        "source_ids": [
+          "s14"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician instructs that albuterol can be taken 15 minutes before gym class or running games if cold air sets her off.",
+        "source_ids": [
+          "s15"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician schedules follow-up visit in three months to discuss switching to an inhaler with a spacer.",
+        "source_ids": [
+          "s11",
+          "s16"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      }
+    ],
+    "diagnoses": []
+  }
+}

@@ -1,0 +1,171 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "prompt_version": "note-v2",
+  "response": {
+    "statements": [
+      {
+        "section": "S",
+        "text": "Child reports feeling hot and having side pain when coughing.",
+        "source_ids": [
+          "s02"
+        ],
+        "attributed_to": "child",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports a fever since yesterday, reaching 102 last night, and a wetter cough.",
+        "source_ids": [
+          "s03"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports the child is still using the albuterol inhaler every four hours.",
+        "source_ids": [
+          "s04"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports emergency room visit on Saturday evening for asthma.",
+        "source_ids": [
+          "chart:enc:17cb5ccc-4c1f-9747-77eb-97c791e36968",
+          "s01"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Temperature is 101.8.",
+        "source_ids": [
+          "s05"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Oxygen saturation is 94 percent on room air.",
+        "source_ids": [
+          "s05"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Breathing rate is 28.",
+        "source_ids": [
+          "s05"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Wheezes heard on both sides.",
+        "source_ids": [
+          "s06"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Crackles heard at the lower right lung.",
+        "source_ids": [
+          "s06"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "A",
+        "text": "Clinician assesses asthma with an acute exacerbation.",
+        "source_ids": [
+          "s07"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "A",
+        "text": "Clinician suspects possible pneumonia due to fever and crackles on the right.",
+        "source_ids": [
+          "s08"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician orders a chest X-ray today to rule out pneumonia.",
+        "source_ids": [
+          "s08"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician instructs to keep the albuterol every four hours.",
+        "source_ids": [
+          "s09"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician instructs to keep giving the Flovent twice a day.",
+        "source_ids": [
+          "s09"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician will call this afternoon with the X-ray result to decide about treatment.",
+        "source_ids": [
+          "s10"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician advises going to the emergency room if breathing gets harder or if unable to keep fluids down.",
+        "source_ids": [
+          "s11"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      }
+    ],
+    "diagnoses": [
+      {
+        "icd10": "J45.901",
+        "label": "Unspecified asthma with (acute) exacerbation",
+        "certainty": "confirmed",
+        "source_ids": [
+          "s07"
+        ]
+      },
+      {
+        "icd10": "J18.9",
+        "label": "Pneumonia, unspecified organism",
+        "certainty": "suspected",
+        "source_ids": [
+          "s08"
+        ]
+      }
+    ]
+  }
+}

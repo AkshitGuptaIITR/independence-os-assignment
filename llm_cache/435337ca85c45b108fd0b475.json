@@ -1,0 +1,171 @@
+{
+  "model": "gemini-3.5-flash",
+  "prompt_version": "note-v2",
+  "response": {
+    "statements": [
+      {
+        "section": "O",
+        "text": "Patient is a 6-year-old female.",
+        "source_ids": [
+          "chart:patient"
+        ],
+        "attributed_to": "chart",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Patient has a documented history of childhood asthma.",
+        "source_ids": [
+          "chart:cond:233678006"
+        ],
+        "attributed_to": "chart",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Patient has an emergency hospital admission for asthma documented on 2026-02-18.",
+        "source_ids": [
+          "chart:enc:b9749922-107e-4949-d4ac-ea56ee40aaa0"
+        ],
+        "attributed_to": "chart",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports the patient started wheezing at daycare in the morning and it worsened in the car, leading to an emergency room visit.",
+        "source_ids": [
+          "s02"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports the emergency room provided breathing treatments and observed the patient for an hour.",
+        "source_ids": [
+          "s04"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports the patient needed the albuterol nebulizer every four hours the first night after the emergency room visit.",
+        "source_ids": [
+          "s06"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports the patient required the albuterol nebulizer twice yesterday.",
+        "source_ids": [
+          "s06"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Child reports she does not like the mask because it smells funny.",
+        "source_ids": [
+          "s07"
+        ],
+        "attributed_to": "child",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports the patient fights taking Pulmicort at night because of the mask.",
+        "source_ids": [
+          "s08"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Oxygen saturation is 97% on room air.",
+        "source_ids": [
+          "s09"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Auscultation revealed scattered wheezes on both sides.",
+        "source_ids": [
+          "s09"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "No retractions were observed.",
+        "source_ids": [
+          "s09"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "A",
+        "text": "Clinician diagnosed asthma with an acute exacerbation.",
+        "source_ids": [
+          "s10"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician instructed to continue Pulmicort nebulizer twice a day.",
+        "source_ids": [
+          "s11"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician suggested letting the child pick a sticker for the mask.",
+        "source_ids": [
+          "s11"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician instructed to use Albuterol nebulizer every four hours as needed for wheeze.",
+        "source_ids": [
+          "s12"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician advised a follow-up visit in one week.",
+        "source_ids": [
+          "s13"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      }
+    ],
+    "diagnoses": [
+      {
+        "icd10": "J45.901",
+        "label": "Unspecified asthma with (acute) exacerbation",
+        "certainty": "confirmed",
+        "source_ids": [
+          "s10"
+        ]
+      }
+    ]
+  }
+}

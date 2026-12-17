@@ -155,6 +155,8 @@ See `data/synthea_subset/SOURCE.md`. In short: Synthea already records an "Asthm
 
 ## 14. Evals
 
+Full description, including what the evals can and cannot detect: `docs/evals.md`.
+
 All scoring is deterministic code against the `gold` labels; no LLM grades the output (ASSUMPTIONS.md B12). Two layers:
 
 | Layer | Code | Question it answers | Decides PASS/FAIL? |

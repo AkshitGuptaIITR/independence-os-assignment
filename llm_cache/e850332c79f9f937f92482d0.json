@@ -1,0 +1,172 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "prompt_version": "note-v2",
+  "response": {
+    "statements": [
+      {
+        "section": "S",
+        "text": "Parent reports that the child started coughing and wheezing two nights ago after visiting grandmother's house.",
+        "source_ids": [
+          "s02"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports that the child was breathing really fast yesterday morning, leading to an emergency room visit.",
+        "source_ids": [
+          "s01",
+          "s02"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports the child received breathing treatments and a steroid dose in the emergency room and improved after about an hour.",
+        "source_ids": [
+          "s04"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports the child coughed a bit last night but slept, and albuterol has been given every four hours.",
+        "source_ids": [
+          "s06"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Child reports that their chest does not feel tight anymore and they only cough a little.",
+        "source_ids": [
+          "s07"
+        ],
+        "attributed_to": "child",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports the daily Flovent is two puffs morning and night, but evening puffs have been missed for the past week.",
+        "source_ids": [
+          "s09"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports they have a spacer at home, but the child dislikes it and mostly sprays the inhaler directly into their mouth.",
+        "source_ids": [
+          "s11"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Clinician observed oxygen saturation is 97 percent on room air.",
+        "source_ids": [
+          "s15"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Clinician observed breathing rate is 22.",
+        "source_ids": [
+          "s15"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Clinician observed a few scattered wheezes on both sides with good air movement and no retractions.",
+        "source_ids": [
+          "s15"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "A",
+        "text": "Clinician assessed the patient as having asthma with an acute exacerbation, and that he is improving.",
+        "source_ids": [
+          "s17"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician instructed to keep giving albuterol two puffs every four hours as needed for cough or wheeze, and to call or return to the emergency room if needed more often.",
+        "source_ids": [
+          "s18"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician instructed to keep Flovent at two puffs twice a day every day, including the evening dose, and to use the spacer with both inhalers.",
+        "source_ids": [
+          "s19"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician provided a written asthma action plan.",
+        "source_ids": [
+          "s20"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician advised keeping the child away from the cat for now due to animal dander allergy.",
+        "source_ids": [
+          "s21"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician stated the child can go to day camp once he is no longer coughing at night.",
+        "source_ids": [
+          "s22"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician scheduled a follow-up visit in four weeks to recheck asthma.",
+        "source_ids": [
+          "s23"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      }
+    ],
+    "diagnoses": [
+      {
+        "icd10": "J45.901",
+        "label": "Unspecified asthma with (acute) exacerbation",
+        "certainty": "confirmed",
+        "source_ids": [
+          "s17"
+        ]
+      }
+    ]
+  }
+}
