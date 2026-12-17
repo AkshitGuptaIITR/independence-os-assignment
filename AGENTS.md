@@ -25,7 +25,7 @@ Never use `pip install`, never create another virtual environment, never edit `u
 
 1. Read the task card fully. Do only what it asks.
 2. Edit **only** the files listed under "Files to edit". If you think another file must change, stop and say so instead of changing it.
-3. Keep every function signature in the skeleton exactly as written. Fill in the body where it says `raise NotImplementedError("Txx")`.
+3. Keep every existing function signature exactly as written. (The project started as a skeleton whose bodies raised `NotImplementedError("Txx")`; all of them are now implemented.)
 4. Run the card's **Check command** and make it pass. Do not weaken or delete a test to make it pass.
 5. Finish with a 3-line summary: what you changed, the check result, anything you were unsure about.
 6. **Do not commit.** The user reviews and commits.

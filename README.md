@@ -13,7 +13,8 @@ A prototype of three AI agents (**Guardian**, **Scribe**, and **RCM**) handling 
 ## Quick start
 
 ```bash
-git clone <repo> && cd <repo>
+git clone https://github.com/AkshitGuptaIITR/independence-os-assignment.git
+cd independence-os-assignment
 uv sync
 uv run python -m asthma_flow demo     # uses cached Gemini responses; no key needed
 uv run python -m asthma_flow eval      # replays the committed run; no key needed
@@ -90,11 +91,11 @@ uv run python scripts/extract_subset.py synthea/output/csv data/synthea_subset
 - **Google Gemini (`gemini-3.5-flash-lite`)**: application LLM for SOAP note drafting (default in `asthma_flow/llm.py`; override with `GEMINI_MODEL` in `.env`)
 - **uv**: Python 3.11 environment and dependency management
 
-## Not finished / next steps
+## Limitations and next steps
 
-The eval analysis (each failure and its probable cause) is in [docs/evals.md, section 12](docs/evals.md#12-analysis-of-the-committed-run).
+The prototype runs end to end and passes its evals. This section lists what it does not cover yet (what is not finished) and what we would build next. The eval analysis (each failure and its probable cause) is in [docs/evals.md, section 12](docs/evals.md#12-analysis-of-the-committed-run).
 
-**Not finished**
+**Known limitations (not finished)**
 - **The v04 fix is measured on the case that motivated it.** Prompt `note-v2` failed v04 (no diagnosis for a resolved exacerbation). `note-v3` states the coding rule that ASSUMPTIONS B4 had already decided, and the eval now passes, but on the same 20 cases. A held-out set would be needed to show the fix generalises.
 - **Consistency is not measured.** Each visit is scored on one model answer per prompt. The two runs differ in 5 missed facts, so run-to-run variation is real but unmeasured.
 - **Recall is the weak point.** 9 of 234 gold facts are missed, most often the ED visit that the clinician mentions in the opening line.

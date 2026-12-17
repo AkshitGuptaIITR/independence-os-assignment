@@ -67,20 +67,12 @@ The key coupling: the clinical follow-up, the measure numerator and the payment 
 
 Rules we found that the brief does not mention: AAF-E replacing AMR, the asthma-diagnosis requirement on the follow-up, urgent care not counting, the date-of-service code set, TCM eligibility, modifier 25, the telehealth POS split, the ADT notification rule, and the Exchange grace period.
 
-## 4. Assumptions (summary)
+## 4. Assumptions
 
-The full list, with reasons and what would change each one, is in `ASSUMPTIONS.md`.
-
-| ID | Assumption |
-|---|---|
-| A1 | One mock ACA Marketplace (Exchange) plan; the child is a dependent. Chosen because the CMS QRS spec is free and citable. Medicaid is the more common payer for children and the most likely next profile. |
-| A2 | No state-specific rules (Medicaid policy, telehealth parity, prompt pay). |
-| A3 | The clinician approves note and claim content in one step, bound to a SHA-256 hash; in the demo it is labelled SIMULATED. |
-| A5 | Internal JSON claim packet mapped to CMS-1500 / 837P fields; not an X12 transaction; no clearinghouse. |
-| B1 | Final AAF-E age strata and product lines are assumed unchanged from NCQA's public draft (the final spec is paid). |
-| B3 | Clinical follow-up target (mock 7 days) is separate from the 30-day measure deadline. |
-| B6 | NCQA value sets are licensed; mock value sets are used and labelled. |
-| B7 | All payer values (fees, timely filing, telehealth modifier) are mock values, not any real payer's. |
+The main ones, each with its reason and what would change it, are in `ASSUMPTIONS.md`:
+- **Payer:** one mock Exchange plan with the child as a dependent (A1), because its QRS spec is free to cite; no state rules (A2). Medicaid is the likely next profile.
+- **Measure:** final AAF-E strata and product lines as in NCQA's public draft (B1); NCQA value sets replaced by labelled mock sets (B6).
+- **Claim:** one hash-bound clinician approval of note and claim content (A3); a JSON packet mapped to CMS-1500 / 837P, not X12 (A5); all payer values are mock (B7).
 
 ## 5. Open questions
 
