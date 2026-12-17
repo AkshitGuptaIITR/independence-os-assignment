@@ -70,7 +70,7 @@ Last updated: 2026-12-17
 
 **Decision.** Allowed. The application uses **Google Gemini** through the `google-genai` SDK. The key is read from `.env` (`GEMINI_API_KEY`); the model is set with `GEMINI_MODEL`. Only Synthea output and our own synthetic transcripts are ever sent. No real patient data exists anywhere in this repository.
 
-**Tooling.** Python dependencies are managed with **uv** (`pyproject.toml`, `uv.lock`); every command runs through `uv run`. The code is written with Antigravity as the coding agent and Claude Code for design and review; the README states both.
+**Tooling.** Python dependencies are managed with **uv** (`pyproject.toml`, `uv.lock`); every command runs through `uv run`. The code is written with Antigravity and OpenCode as coding agents and Claude Code for design and review; the README states all three.
 
 **Model.** Default `gemini-3.5-flash-lite` (`llm.DEFAULT_MODEL`), chosen for free-tier quota: `gemini-3.6-flash` (20 requests a day) ran out after 13 of the 20 visits, while the lite model completed a full run. The committed cache is recorded with the default, so a fresh clone replays it without a key. Answers from other models stay in the cache for comparison.
 

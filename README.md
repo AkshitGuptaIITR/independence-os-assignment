@@ -85,8 +85,8 @@ uv run python scripts/extract_subset.py synthea/output/csv data/synthea_subset
 
 ## Tools used
 
-- **Antigravity**: coding agent
-- **Claude Code**: design and review
+- **Antigravity** and **OpenCode**: coding agents that implemented the task cards in `tasks/` (commits made with OpenCode carry a `Co-authored-by: OpenCode` line)
+- **Claude Code**: design decisions, task cards, review of each task, documentation
 - **Google Gemini (`gemini-3.5-flash-lite`)**: application LLM for SOAP note drafting (default in `asthma_flow/llm.py`; override with `GEMINI_MODEL` in `.env`)
 - **uv**: Python 3.11 environment and dependency management
 
