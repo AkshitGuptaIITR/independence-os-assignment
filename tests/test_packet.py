@@ -116,3 +116,26 @@ def test_content_hash_and_approval_lifecycle() -> None:
     edited.diagnoses[0].icd10 = "J45.909"
     assert content_hash(edited) != h_initial
     assert is_valid(edited, rec) is False
+
+
+def test_build_claim_packet_does_not_overwrite_post_draft_claim() -> None:
+    """Rebuilding a packet past DRAFT returns the stored packet unchanged (P2-1)."""
+    con = connect(":memory:")
+    load_ehr(con)
+    demo = next(
+        g for g in find_gaps(con, date(2026, 6, 13)) if g.patient_id == DEMO_PATIENT
+    )
+    note = _hand_made_note()
+    packet = build_claim_packet(con, demo, note, DEMO_FOLLOWUP, {"em_code": "99214"})
+    paid_packet = packet.model_copy(update={"status": "PAID"})
+    con.execute(
+        "UPDATE claim SET status = 'PAID', packet_json = ? WHERE claim_id = ?",
+        (paid_packet.model_dump_json(), packet.claim_id),
+    )
+    con.commit()
+
+    rebuilt = build_claim_packet(con, demo, note, DEMO_FOLLOWUP, {"em_code": "99213"})
+    assert rebuilt.status == "PAID"
+    assert rebuilt.service_lines[0].code == "99214"
+    row = con.execute("SELECT status FROM claim WHERE claim_id = ?", (packet.claim_id,)).fetchone()
+    assert row["status"] == "PAID"

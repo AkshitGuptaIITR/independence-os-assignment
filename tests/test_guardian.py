@@ -92,3 +92,67 @@ def test_merge_adjacent_periods() -> None:
         (date(2026, 5, 4), date(2027, 5, 3)),
     ])
     assert merged == [(date(2025, 5, 4), date(2027, 5, 3))]
+
+
+def test_draft_note_does_not_close_gap_until_approved() -> None:
+    """A follow-up encounter with an unapproved DRAFT note does not close the care gap (P3-1)."""
+    con = connect(":memory:")
+    load_ehr(con)
+    demo_patient = "37d59dbe-6090-c49b-2bc8-f203b73951dd"
+    fu_enc = "37d59dbe-6090-c49b-699c-d545a6ccc4bb"
+    note_id = f"note-{fu_enc}"
+    con.execute(
+        "INSERT INTO note (note_id, version, encounter_id, status, model, prompt_version) "
+        "VALUES (?, 1, ?, 'DRAFT', 'fake', 'note-v2')",
+        (note_id, fu_enc),
+    )
+    con.execute(
+        "INSERT INTO diagnosis (encounter_id, note_id, note_version, icd10_code, code_set, "
+        "is_primary, certainty, status, source_statement_ids_json) "
+        "VALUES (?, ?, 1, 'J45.901', 'ICD-10-CM', 1, 'confirmed', 'accepted', '[\"st01\"]')",
+        (fu_enc, note_id),
+    )
+    con.commit()
+
+    gaps = find_gaps(con, date(2026, 6, 20))
+    demo = next(g for g in gaps if g.patient_id == demo_patient)
+    assert demo.status == "OPEN"
+    assert demo.numerator_met is False
+
+    con.execute("DELETE FROM care_gap WHERE gap_id = ?", (demo.gap_id,))
+    con.execute("UPDATE note SET status = 'APPROVED' WHERE note_id = ?", (note_id,))
+    con.commit()
+
+    gaps_after = find_gaps(con, date(2026, 6, 20))
+    demo_after = next(g for g in gaps_after if g.patient_id == demo_patient)
+    assert demo_after.status == "FOLLOWUP_COMPLETED"
+    assert demo_after.numerator_met is True
+
+
+def test_inpatient_event_window_uses_discharge_date() -> None:
+    """Inpatient episode window is checked on ended_at (discharge), not started_at (P3-8)."""
+    con = connect(":memory:")
+    load_ehr(con)
+    demo_patient = "37d59dbe-6090-c49b-2bc8-f203b73951dd"
+    # Admitted Nov 28, discharged Dec 3 (after Dec 1 window end) -> excluded.
+    con.execute(
+        "INSERT INTO encounter (encounter_id, patient_id, encounter_type, started_at, ended_at, "
+        "reason_code, reason_text, description, place_of_service) "
+        "VALUES ('enc-inp-late', ?, 'inpatient', '2026-11-28T10:00:00Z', '2026-12-03T12:00:00Z', "
+        "'233678006', 'Childhood asthma', 'Asthma inpatient stay', '21')",
+        (demo_patient,),
+    )
+    # Admitted Dec 30 2025, discharged Jan 2 2026 (inside window) -> included.
+    con.execute(
+        "INSERT INTO encounter (encounter_id, patient_id, encounter_type, started_at, ended_at, "
+        "reason_code, reason_text, description, place_of_service) "
+        "VALUES ('enc-inp-jan', ?, 'inpatient', '2025-12-30T10:00:00Z', '2026-01-02T12:00:00Z', "
+        "'233678006', 'Childhood asthma', 'Asthma inpatient stay', '21')",
+        (demo_patient,),
+    )
+    con.commit()
+
+    gaps = find_gaps(con, date(2026, 12, 17))
+    demo_enc_ids = {g.source_encounter_id for g in gaps if g.patient_id == demo_patient}
+    assert "enc-inp-late" not in demo_enc_ids
+    assert "enc-inp-jan" in demo_enc_ids

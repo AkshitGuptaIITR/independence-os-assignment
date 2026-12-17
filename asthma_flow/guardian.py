@@ -147,15 +147,36 @@ def _find_existing_followup(
         days = (fu_date - ep_date).days
         if not (1 <= days <= measure["followup_days"]) or fu_date > as_of:
             continue
-        accepted = con.execute(
-            "SELECT icd10_code FROM diagnosis WHERE encounter_id = ? AND status = 'accepted'",
+        has_note = con.execute(
+            "SELECT 1 FROM note WHERE encounter_id = ? LIMIT 1",
             (enc["encounter_id"],),
-        ).fetchall()
-        if accepted:
-            if any(d["icd10_code"] in asthma_vs for d in accepted):
+        ).fetchone() is not None
+        if has_note:
+            approved_note = con.execute(
+                "SELECT note_id, version FROM note "
+                "WHERE encounter_id = ? AND status = 'APPROVED' ORDER BY version DESC LIMIT 1",
+                (enc["encounter_id"],),
+            ).fetchone()
+            if approved_note is None:
+                continue
+            approved_dx = con.execute(
+                "SELECT icd10_code FROM diagnosis "
+                "WHERE note_id = ? AND note_version = ? AND status = 'accepted' AND certainty = 'confirmed'",
+                (approved_note["note_id"], approved_note["version"]),
+            ).fetchall()
+            if any(d["icd10_code"] in asthma_vs for d in approved_dx):
                 return enc
-        elif _is_asthma_record(enc["reason_code"], enc["reason_text"], enc["description"]):
-            return enc
+        else:
+            accepted = con.execute(
+                "SELECT icd10_code FROM diagnosis "
+                "WHERE encounter_id = ? AND status = 'accepted' AND certainty = 'confirmed'",
+                (enc["encounter_id"],),
+            ).fetchall()
+            if accepted:
+                if any(d["icd10_code"] in asthma_vs for d in accepted):
+                    return enc
+            elif _is_asthma_record(enc["reason_code"], enc["reason_text"], enc["description"]):
+                return enc
     return None
 
 
@@ -164,8 +185,8 @@ def find_gaps(con: sqlite3.Connection, as_of: date) -> list[CareGapReferral]:
 
     Steps (numbered rules are spelled out in tasks/T03.md):
     1. Episodes: encounters whose type is in episode_classes, whose reason or description
-       is asthma, dated inside event_window and on or before `as_of`.
-    2. Keep only the first episode in each 30-day period per patient.
+       is asthma, with episode date inside event_window and on or before `as_of`.
+    2. Keep only the first episode in each 31-day period (episode day + 30 days) per patient.
     3. measure_state: EXCLUDED (death in year / hospice / cystic fibrosis) > NOT_ELIGIBLE
        (age outside 5-64, or no single merged coverage period covering episode..episode+30)
        > NEEDS_REVIEW (no coverage rows at all) > ELIGIBLE.
@@ -187,9 +208,8 @@ def find_gaps(con: sqlite3.Connection, as_of: date) -> list[CareGapReferral]:
             continue
         if not _is_asthma_record(enc["reason_code"], enc["reason_text"], enc["description"]):
             continue
-        started = date.fromisoformat(enc["started_at"][:10])
         ep_date = _episode_date(enc)
-        if win_start <= started <= win_end and started <= as_of and ep_date <= as_of:
+        if win_start <= ep_date <= win_end and ep_date <= as_of:
             by_patient.setdefault(enc["patient_id"], []).append((ep_date, enc))
 
     referrals: list[CareGapReferral] = []
@@ -298,6 +318,29 @@ def find_gaps(con: sqlite3.Connection, as_of: date) -> list[CareGapReferral]:
     return referrals
 
 
+_CLAIM_STATUS_RANK = {
+    "DRAFT": 0,
+    "VALIDATION_FAILED": 1,
+    "AWAITING_APPROVAL": 1,
+    "APPROVED": 2,
+    "SUBMITTED": 3,
+    "ACKNOWLEDGED": 4,
+    "PENDING": 5,
+    "REJECTED": 6,
+    "DENIED": 6,
+    "PARTIALLY_PAID": 6,
+    "PAID": 6,
+}
+
+_OUTCOME_FAILURE_REASONS = {
+    "note not approved",
+    "follow-up on the same day as the episode does not count",
+    "follow-up outside the 30-day window",
+    "urgent care or non-qualifying visit type does not count",
+    "no confirmed asthma diagnosis on the approved note",
+}
+
+
 def _outcome_failures(gap: CareGapReferral, outcome: VisitOutcome,
                       measure: dict, asthma_vs: set[str]) -> tuple[list[str], list[str]]:
     """Return (failure_reasons, matching_asthma_codes) for a VisitOutcome."""
@@ -326,7 +369,9 @@ def apply_outcome(con: sqlite3.Connection, gap_id: str,
       note approved; 1..30 days after the episode; encounter_class in followup_classes and
       place_of_service != "20"; at least one confirmed code in the asthma value set.
       Otherwise status stays as it was and a reason is added (one reason per failed check).
-    - A ClaimResult only sets claim_status. It never changes status or numerator_met.
+      A CLOSED (excluded) gap never moves to FOLLOWUP_COMPLETED.
+    - A ClaimResult only sets claim_status (ignoring stale lower-ranked statuses). It never
+      changes status or numerator_met.
     - Every change bumps version, saves referral_json and logs a workflow_event.
     """
     row = con.execute("SELECT referral_json FROM care_gap WHERE gap_id = ?", (gap_id,)).fetchone()
@@ -345,18 +390,28 @@ def apply_outcome(con: sqlite3.Connection, gap_id: str,
                 if r not in updated.reasons:
                     updated.reasons.append(r)
         else:
-            updated.status = "FOLLOWUP_COMPLETED"
-            updated.numerator_met = (updated.measure_state == "ELIGIBLE")
+            updated.reasons = [r for r in updated.reasons if r not in _OUTCOME_FAILURE_REASONS]
+            if updated.status != "CLOSED":
+                updated.status = "FOLLOWUP_COMPLETED"
+                updated.numerator_met = (updated.measure_state == "ELIGIBLE")
             note_ref = f"{outcome.note_id} v{outcome.note_version}"
             detail = "confirmed " + ", ".join(matching_asthma)
             if not any(e.kind == "note" and e.ref == note_ref and e.detail == detail
                        for e in updated.evidence):
                 updated.evidence.append(Evidence(kind="note", ref=note_ref, detail=detail))
 
+    stale_claim = False
     if claim is not None:
-        updated.claim_status = claim.claim_status
+        cur_rank = _CLAIM_STATUS_RANK.get(updated.claim_status, -1) if updated.claim_status else -1
+        new_rank = _CLAIM_STATUS_RANK.get(claim.claim_status, -1)
+        if new_rank < cur_rank:
+            stale_claim = True
+        else:
+            updated.claim_status = claim.claim_status
 
     if updated == stored:
+        if stale_claim:
+            store.log_event(con, "care_gap", gap_id, stored.status, stored.status, "stale claim status ignored")
         return stored
 
     updated.version = stored.version + 1
@@ -379,6 +434,10 @@ def apply_outcome(con: sqlite3.Connection, gap_id: str,
         reason = "; ".join(fail_reasons)
     elif outcome is not None and updated.status != stored.status:
         reason = "follow-up completed"
+    elif outcome is not None and stale_claim:
+        reason = "outcome updated; stale claim status ignored"
+    elif outcome is not None:
+        reason = "outcome updated"
     else:
         reason = "claim status"
     store.log_event(con, "care_gap", gap_id, stored.status, updated.status, reason)

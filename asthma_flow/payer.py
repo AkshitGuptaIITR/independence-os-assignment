@@ -61,6 +61,26 @@ class MockPayer:
             self.by_key[idempotency_key] = resp
             return resp
 
+        patient_id = (packet.get("patient") or {}).get("id")
+        line_codes = {line.get("code") for line in packet.get("service_lines", []) if line.get("code")}
+        if patient_id and service_date and line_codes:
+            for existing_claim in self.claims.values():
+                if existing_claim["key"] == idempotency_key:
+                    continue
+                ex_pkt = existing_claim["packet"]
+                ex_pid = (ex_pkt.get("patient") or {}).get("id")
+                ex_date = str(ex_pkt.get("service_date", ""))[:10]
+                ex_codes = {line.get("code") for line in ex_pkt.get("service_lines", []) if line.get("code")}
+                if ex_pid == patient_id and ex_date == service_date and (line_codes & ex_codes):
+                    resp = PayerResponse(
+                        payer_claim_id=None,
+                        status="DENIED",
+                        carc_codes=["18"],
+                        message="duplicate claim or service",
+                    )
+                    self.by_key[idempotency_key] = resp
+                    return resp
+
         payer_claim_id = f"MOCK-{self._next_id}"
         self._next_id += 1
         self.claims[payer_claim_id] = {

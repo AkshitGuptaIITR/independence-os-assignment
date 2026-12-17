@@ -8,13 +8,27 @@ import os
 import time
 from pathlib import Path
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from .config import CACHE
 
 DEFAULT_MODEL = "gemini-2.5-flash"   # override with GEMINI_MODEL in .env
 _RETRY_CODES = (429, 500, 503)
 _RETRY_DELAYS = (2, 4)
+
+
+def _network_errors() -> tuple[type[Exception], ...]:
+    """Return transient network/HTTP exception types available in the environment."""
+    types_list: list[type[Exception]] = [OSError, TimeoutError, ConnectionError]
+    for mod_name, attr in (("httpx", "HTTPError"), ("httpx2", "HTTPError"), ("requests", "RequestException")):
+        try:
+            mod = __import__(mod_name, fromlist=[attr])
+            exc = getattr(mod, attr, None)
+            if isinstance(exc, type) and issubclass(exc, Exception):
+                types_list.append(exc)
+        except ImportError:
+            pass
+    return tuple(types_list)
 
 
 class LLMUnavailable(RuntimeError):
@@ -62,6 +76,7 @@ class GeminiClient:
         from google.genai import errors, types
 
         client = genai.Client(api_key=api_key)
+        net_errors = _network_errors()
         resp = None
         for attempt in range(len(_RETRY_DELAYS) + 1):
             try:
@@ -81,9 +96,20 @@ class GeminiClient:
                     time.sleep(_RETRY_DELAYS[attempt])
                     continue
                 raise LLMUnavailable(str(e)) from e
+            except net_errors as e:
+                if attempt < len(_RETRY_DELAYS):
+                    time.sleep(_RETRY_DELAYS[attempt])
+                    continue
+                raise LLMUnavailable(str(e)) from e
 
-        data = json.loads(resp.text or "")
-        validated = schema.model_validate(data)
+        if resp is None:
+            raise LLMUnavailable("No response from Gemini API")
+
+        try:
+            data = json.loads(resp.text or "")
+            validated = schema.model_validate(data)
+        except (ValueError, TypeError, ValidationError) as e:
+            raise LLMUnavailable(f"Invalid LLM JSON response: {e}") from e
         self.cache_dir.mkdir(parents=True, exist_ok=True)
         cache_payload = {
             "model": self.model,

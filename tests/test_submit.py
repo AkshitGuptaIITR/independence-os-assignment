@@ -5,7 +5,7 @@ from datetime import date
 from asthma_flow.approval import approve
 from asthma_flow.contracts import DiagnosisCandidate, NoteStatement, SoapNote
 from asthma_flow.guardian import find_gaps
-from asthma_flow.payer import MockPayer
+from asthma_flow.payer import MockPayer, TransientPayerError
 from asthma_flow.rcm import precheck, submit
 from asthma_flow.scribe import build_claim_packet
 from asthma_flow.store import connect, load_ehr
@@ -159,3 +159,59 @@ def test_unknown_member_rejected_and_expired_coverage_denied() -> None:
     assert den.claim_status == "DENIED"
     assert den.reason_codes == ["27"]
     assert payer2.claim_count(packet2.claim_id) == 0
+
+
+def test_exhausted_retries_revert_to_approved_and_recover() -> None:
+    """3 transient failures revert status to APPROVED so a later submit succeeds with 1 claim (P2-3)."""
+    con, packet, rec = _approved_fixture()
+
+    class _AlwaysTimeoutPayer:
+        def submit(self, payload: dict, idempotency_key: str):
+            raise TransientPayerError("timeout")
+
+    failed = submit(con, packet, rec, _AlwaysTimeoutPayer(), SUBMIT_ON, max_attempts=3)
+    assert failed.claim_status == "APPROVED"
+    assert failed.submit_attempts == 3
+    row = con.execute("SELECT status FROM claim WHERE claim_id = ?", (packet.claim_id,)).fetchone()
+    assert row["status"] == "APPROVED"
+
+    healthy = MockPayer(con, "default")
+    recovered = submit(con, packet, rec, healthy, SUBMIT_ON)
+    assert recovered.claim_status == "PAID"
+    assert healthy.claim_count(packet.claim_id) == 1
+
+
+def test_g01_reverts_approved_claim_row_and_r11_checked_at_submit() -> None:
+    """G01 reverts APPROVED claim row to AWAITING_APPROVAL (D-2); R11 blocks late submission (P3-3)."""
+    con, packet, rec = _approved_fixture()
+    payer = MockPayer(con, "default")
+    edited = packet.model_copy(deep=True)
+    edited.diagnoses[0].icd10 = "J45.909"
+
+    g01_res = submit(con, edited, rec, payer, SUBMIT_ON)
+    assert g01_res.blocking_rules == ["G01"]
+    row = con.execute("SELECT status, content_hash FROM claim WHERE claim_id = ?", (packet.claim_id,)).fetchone()
+    assert row["status"] == "AWAITING_APPROVAL"
+    assert row["content_hash"] is None
+
+    con2, packet2, rec2 = _approved_fixture()
+    payer2 = MockPayer(con2, "default")
+    late_res = submit(con2, packet2, rec2, payer2, date(2027, 1, 15))
+    assert late_res.claim_status == "VALIDATION_FAILED"
+    assert late_res.blocking_rules == ["R11"]
+    assert payer2.claim_count(packet2.claim_id) == 0
+
+
+def test_mock_payer_denies_content_duplicate_under_new_claim_id() -> None:
+    """Same patient, service_date, and code under a different claim_id is DENIED with CARC 18 (P2-6)."""
+    con, packet, rec = _approved_fixture()
+    payer = MockPayer(con, "default")
+    first = submit(con, packet, rec, payer, SUBMIT_ON)
+    assert first.claim_status == "PAID"
+
+    dup = packet.model_copy(update={"claim_id": "clm-duplicate-v2", "note_version": 2})
+    dup_rec = approve(dup, "SIMULATED-CLINICIAN", date(2026, 6, 14), simulated=True)
+    second = submit(con, dup, dup_rec, payer, SUBMIT_ON)
+    assert second.claim_status == "DENIED"
+    assert second.reason_codes == ["18"]
+    assert payer.claim_count("clm-duplicate-v2") == 0

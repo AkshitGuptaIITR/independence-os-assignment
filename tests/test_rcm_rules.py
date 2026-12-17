@@ -181,3 +181,14 @@ def test_w01_not_supported_statement_warns_only() -> None:
     w01 = [i for i in issues if i.rule_id == "W01"]
     assert len(w01) == 1
     assert w01[0].severity == "WARN"
+
+
+def test_w01_flagged_supported_statement_warns() -> None:
+    """A supported statement with non-empty flags also triggers W01 warning (P3-5)."""
+    con, packet, note = _clean_fixture()
+    note.statements[0].flags = ["speaker_mismatch"]
+    issues = precheck(con, packet, note, SUBMIT_ON)
+    assert _block_rules(issues) == set()
+    w01 = [i for i in issues if i.rule_id == "W01"]
+    assert len(w01) == 1
+    assert "st01" in w01[0].message

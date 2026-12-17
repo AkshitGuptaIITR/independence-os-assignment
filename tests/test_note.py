@@ -2,9 +2,12 @@
 import json
 from datetime import date
 
+import pytest
+
 from asthma_flow.contracts import DraftDiagnosis, DraftStatement, NoteDraft, TranscriptSegment
 from asthma_flow.guardian import find_gaps
-from asthma_flow.scribe import build_note_input, draft_note, verify_note
+from asthma_flow.scribe import (NOTE_PROMPT_VERSION, NOTE_SYSTEM_PROMPT, _save_note,
+                                build_note_input, draft_note, verify_note)
 from asthma_flow.store import connect, load_ehr
 
 DEMO_PATIENT = "37d59dbe-6090-c49b-2bc8-f203b73951dd"
@@ -228,3 +231,101 @@ def test_draft_note_saves_to_sqlite() -> None:
     assert len(primary) == 1
     assert primary[0]["icd10_code"] == "J45.901"
     assert primary[0]["status"] == "accepted"
+
+
+def test_verify_note_blocks_unstated_diagnosis_specificity() -> None:
+    """Clinician statement 'asthma with an acute exacerbation' blocks J45.41 while allowing J45.901 and J45.991 (P1-1)."""
+    draft = NoteDraft(
+        statements=[],
+        diagnoses=[
+            DraftDiagnosis(
+                icd10="J45.41",
+                label="Moderate persistent asthma with (acute) exacerbation",
+                certainty="confirmed",
+                source_ids=["s01"],
+            ),
+            DraftDiagnosis(
+                icd10="J45.901",
+                label="Unspecified asthma with (acute) exacerbation",
+                certainty="confirmed",
+                source_ids=["s01"],
+            ),
+            DraftDiagnosis(
+                icd10="J45.991",
+                label="Cough variant asthma",
+                certainty="confirmed",
+                source_ids=["s01"],
+            ),
+        ],
+    )
+    note = verify_note(
+        draft, _sample_segments(), _sample_facts(),
+        note_id="note-spec", encounter_id=DEMO_FOLLOWUP,
+        service_date=date(2026, 6, 14), model="fake-model",
+    )
+    by_code = {d.icd10: d for d in note.diagnoses}
+    assert by_code["J45.41"].status == "blocked"
+    assert by_code["J45.41"].issues == ["code specificity not stated by the clinician"]
+    assert by_code["J45.901"].status == "accepted"
+    assert by_code["J45.991"].status == "accepted"
+
+
+def test_verify_statement_flags_unsupported_meds_and_numbers() -> None:
+    """Invented medication or number citing an unrelated real segment is marked unsupported_content (P2-4)."""
+    draft = NoteDraft(
+        statements=[
+            DraftStatement(
+                section="S",
+                text="Parent reports child took prednisone.",
+                source_ids=["s01"],
+                attributed_to="clinician",
+                status="supported",
+            ),
+            DraftStatement(
+                section="O",
+                text="Peak flow 350.",
+                source_ids=["s01"],
+                attributed_to="clinician",
+                status="supported",
+            ),
+        ],
+        diagnoses=[],
+    )
+    note = verify_note(
+        draft, _sample_segments(), _sample_facts(),
+        note_id="note-content", encounter_id=DEMO_FOLLOWUP,
+        service_date=date(2026, 6, 14), model="fake-model",
+    )
+    assert note.statements[0].status == "not_supported"
+    assert "unsupported_content" in note.statements[0].flags
+    assert note.statements[1].status == "not_supported"
+    assert "unsupported_content" in note.statements[1].flags
+
+
+def test_save_note_refuses_approved_overwrite_and_draft_creates_v2() -> None:
+    """_save_note refuses to overwrite APPROVED note v1; draft_note creates v2 (P2-1)."""
+    con = connect(":memory:")
+    load_ehr(con)
+    gaps = find_gaps(con, date(2026, 6, 13))
+    demo = next(g for g in gaps if g.patient_id == DEMO_PATIENT)
+
+    llm = _FakeLLM(_sample_draft())
+    v1 = draft_note(con, demo, DEMO_FOLLOWUP, _sample_segments(), llm)
+    con.execute("UPDATE note SET status = 'APPROVED' WHERE note_id = ? AND version = 1", (v1.note_id,))
+    con.commit()
+
+    with pytest.raises(ValueError):
+        _save_note(con, v1)
+
+    v2 = draft_note(con, demo, DEMO_FOLLOWUP, _sample_segments(), llm)
+    assert v2.version == 2
+    assert v2.status == "DRAFT"
+    v1_row = con.execute("SELECT status FROM note WHERE note_id = ? AND version = 1", (v1.note_id,)).fetchone()
+    assert v1_row["status"] == "APPROVED"
+
+
+def test_prompt_uses_parent_reports_and_v2() -> None:
+    """Prompt avoids 'Mother reports' bias and bumps version to note-v2 (P3-6)."""
+    assert NOTE_PROMPT_VERSION == "note-v2"
+    assert "Parent reports..." in NOTE_SYSTEM_PROMPT
+    assert "Mother reports..." not in NOTE_SYSTEM_PROMPT

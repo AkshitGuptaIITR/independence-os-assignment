@@ -7,16 +7,17 @@ NOTE_PROMPT_VERSION (that also invalidates the LLM cache).
 """
 import hashlib
 import json
+import re
 import sqlite3
 from datetime import date, timedelta
 
 from . import store
-from .config import cfg
+from .config import CONFIG, cfg
 from .contracts import (CareGapReferral, ChecklistItem, ClaimDiagnosis, ClaimPacket,
                         DiagnosisCandidate, NoteDraft, NoteStatement, PreVisitChecklist,
                         ServiceLine, SoapNote, TranscriptSegment, VisitOutcome)
 
-NOTE_PROMPT_VERSION = "note-v1"
+NOTE_PROMPT_VERSION = "note-v2"
 
 NOTE_SYSTEM_PROMPT = """\
 You draft a SOAP note for a clinician to review after a pediatric asthma follow-up visit.
@@ -30,7 +31,7 @@ Statements
 3. attributed_to is who the fact comes from: "clinician", "parent" or "child" for transcript
    facts, "chart" for chart facts, "none" only for not_supported statements.
 4. S (subjective): what the parent or child reports, written as a report
-   ("Mother reports...", "Child reports..."). Never turn a family report into a finding.
+   ("Parent reports...", "Child reports..."). Never turn a family report into a finding.
 5. O (objective): only what the clinician measured or observed in the transcript, or chart facts.
 6. A (assessment) and P (plan): only what the clinician said.
 7. status: "supported" when the cited sources state the fact; "conflicting" when the
@@ -58,6 +59,31 @@ _CONTROLLER_KEYWORDS = (
     "fluticasone", "budesonide", "mometasone", "beclomethasone", "ciclesonide", "montelukast",
 )
 _RELIEVER_KEYWORDS = ("albuterol", "levalbuterol")
+_DEFAULT_MEDICATION_NAMES = (
+    "fluticasone", "flovent", "budesonide", "pulmicort", "mometasone", "asmanex", "dulera",
+    "beclomethasone", "qvar", "ciclesonide", "alvesco", "montelukast", "singulair",
+    "albuterol", "ventolin", "proair", "proventil", "levalbuterol", "xopenex",
+    "prednisone", "prednisolone", "dexamethasone", "methylprednisolone",
+    "ipratropium", "atrovent", "tiotropium", "spiriva", "salmeterol", "formoterol",
+    "advair", "symbicort", "breo", "epinephrine", "fexofenadine", "allegra",
+    "cetirizine", "zyrtec", "loratadine", "claritin", "acetaminophen", "tylenol",
+    "ibuprofen", "motrin", "advil", "amoxicillin", "clavulanate", "augmentin",
+    "penicillin", "azithromycin", "hydrocortisone", "dextromethorphan", "doxylamine",
+    "sodium fluoride",
+)
+_NUMBER_WORD_MAP = {
+    "1": ("one", "once"),
+    "2": ("two", "twice"),
+    "3": ("three",),
+    "4": ("four",),
+    "5": ("five",),
+    "6": ("six",),
+    "7": ("seven",),
+    "8": ("eight",),
+    "9": ("nine",),
+    "10": ("ten",),
+}
+_NUM_TOKEN_RE = re.compile(r"(?<![A-Za-z\d.])\d+(?:\.\d+)?(?![A-Za-z\d])")
 _ASK_ITEMS = (
     "Symptoms since the ED visit: cough, wheeze, breathlessness, night waking, activity limits",
     "Reliever use since discharge: how often",
@@ -201,7 +227,27 @@ def build_checklist(con: sqlite3.Connection, referral: CareGapReferral) -> PreVi
                 text=prefix + f["text"],
                 source_ids=[f["id"]],
             ))
+    ep_s = referral.episode_date.isoformat()
     if not has_controller:
+        stopped_ctrl = None
+        for row in con.execute(
+            "SELECT code, description, stop FROM medication WHERE patient_id = ? AND stop IS NOT NULL "
+            "ORDER BY stop DESC, code",
+            (referral.patient_id,),
+        ):
+            if row["stop"][:10] < ep_s and _med_prefix(row["description"] or "") == "Controller: ":
+                stopped_ctrl = row
+                break
+        if stopped_ctrl is not None:
+            items.append(ChecklistItem(
+                category="medications",
+                kind="conflict",
+                text=(
+                    f"Stopped controller before episode ({stopped_ctrl['stop'][:10]}): "
+                    f"{stopped_ctrl['description'] or stopped_ctrl['code']}"
+                ),
+                source_ids=[f"chart:med:{stopped_ctrl['code']}"],
+            ))
         items.append(ChecklistItem(
             category="medications",
             kind="missing",
@@ -221,7 +267,6 @@ def build_checklist(con: sqlite3.Connection, referral: CareGapReferral) -> PreVi
                 category="history", kind="chart_fact", text=f["text"], source_ids=[f["id"]],
             ))
 
-    ep_s = referral.episode_date.isoformat()
     cov = con.execute(
         "SELECT coverage_id, payer_name, member_id FROM coverage "
         "WHERE patient_id = ? AND substr(period_start, 1, 10) <= ? "
@@ -234,7 +279,7 @@ def build_checklist(con: sqlite3.Connection, referral: CareGapReferral) -> PreVi
             category="coverage",
             kind="chart_fact",
             text=f"Coverage active on {ep_s}: {cov['payer_name']}, member {cov['member_id']}",
-            source_ids=[cov["coverage_id"]],
+            source_ids=[f"chart:coverage:{cov['coverage_id']}"],
         ))
     else:
         items.append(ChecklistItem(
@@ -277,10 +322,48 @@ def build_note_input(segments: list[TranscriptSegment], facts: list[dict],
     return json.dumps(payload, indent=1)
 
 
+def _medication_keywords() -> tuple[str, ...]:
+    """Return configured medication names if present, else Synthea/asthma defaults."""
+    icd_cfg = cfg("icd10cm_subset")
+    if "medication_keywords" in icd_cfg:
+        return tuple(str(m).lower() for m in icd_cfg["medication_keywords"])
+    if (CONFIG / "medications.yaml").exists():
+        med_cfg = cfg("medications")
+        if isinstance(med_cfg, dict) and "medications" in med_cfg:
+            return tuple(str(m).lower() for m in med_cfg["medications"])
+        if isinstance(med_cfg, list):
+            return tuple(str(m).lower() for m in med_cfg)
+    return _DEFAULT_MEDICATION_NAMES
+
+
+def _statement_content_supported(text: str, source_blob: str, med_names: tuple[str, ...]) -> bool:
+    """Return True if medication names and standalone numbers in `text` appear in `source_blob`."""
+    stmt_low = text.lower()
+    src_low = source_blob.lower()
+    for med in med_names:
+        if re.search(rf"\b{re.escape(med)}\b", stmt_low):
+            if not re.search(rf"\b{re.escape(med)}\b", src_low):
+                return False
+
+    src_nums = _NUM_TOKEN_RE.findall(src_low)
+    src_ints = {str(int(n)) for n in src_nums if n.isdigit()}
+    for num in _NUM_TOKEN_RE.findall(stmt_low):
+        if num in src_nums:
+            continue
+        if num.isdigit() and str(int(num)) in src_ints:
+            continue
+        word_alts = _NUMBER_WORD_MAP.get(num, ())
+        if any(re.search(rf"\b{w}\b", src_low) for w in word_alts):
+            continue
+        return False
+    return True
+
+
 def _verify_statement(idx: int, stmt, seg_speaker: dict[str, str],
-                      fact_ids: set[str]) -> NoteStatement:
-    """Verify a single draft statement's sources and speaker attribution."""
-    valid_ids = set(seg_speaker) | fact_ids
+                      seg_text: dict[str, str], fact_text: dict[str, str],
+                      med_names: tuple[str, ...]) -> NoteStatement:
+    """Verify a single draft statement's sources, speaker attribution, and content."""
+    valid_ids = set(seg_speaker) | set(fact_text)
     flags: list[str] = []
     kept = [sid for sid in stmt.source_ids if sid in valid_ids]
     if len(kept) != len(stmt.source_ids):
@@ -298,6 +381,12 @@ def _verify_statement(idx: int, stmt, seg_speaker: dict[str, str],
     elif stmt.attributed_to == "chart" and not any(sid.startswith("chart:") for sid in kept):
         flags.append("speaker_mismatch")
 
+    if kept and status != "not_supported":
+        source_blob = " ".join(seg_text.get(sid, fact_text.get(sid, "")) for sid in kept)
+        if not _statement_content_supported(stmt.text, source_blob, med_names):
+            flags.append("unsupported_content")
+            status = "not_supported"
+
     return NoteStatement(
         statement_id=f"st{idx:02d}",
         section=stmt.section,
@@ -309,9 +398,39 @@ def _verify_statement(idx: int, stmt, seg_speaker: dict[str, str],
     )
 
 
-def _verify_diagnosis(dx, seg_speaker: dict[str, str], service_date: date,
-                      allowed_codes: dict, valid_from: date) -> DiagnosisCandidate:
-    """Verify one draft diagnosis against code table, date of service, certainty, and clinician source."""
+def _keyword_in_text(keyword: str, text: str) -> bool:
+    """Case-insensitive word-boundary match (allowing optional plural s) in `text`."""
+    return bool(re.search(rf"\b{re.escape(keyword.lower())}s?\b", text))
+
+
+def _diagnosis_specificity_ok(code: str, clinician_text: str,
+                              allowed_codes: dict, icd_cfg: dict) -> bool:
+    """Return True if cited clinician text states the specificity encoded by `code`."""
+    spec_map = icd_cfg.get("specificity_keywords")
+    if isinstance(spec_map, dict):
+        groups = spec_map.get(code, [])
+        for entry in groups:
+            alts = entry if isinstance(entry, list) else [entry]
+            if not any(_keyword_in_text(str(k), clinician_text) for k in alts):
+                return False
+        return True
+
+    title = str(allowed_codes.get(code, "")).lower()
+    for word in ("mild", "moderate", "severe", "intermittent", "persistent"):
+        if word in title and not _keyword_in_text(word, clinician_text):
+            return False
+    if "exacerbation" in title:
+        if not any(_keyword_in_text(k, clinician_text) for k in ("exacerbation", "flare", "attack")):
+            return False
+    if "status asthmaticus" in title and "status asthmaticus" not in clinician_text:
+        return False
+    return True
+
+
+def _verify_diagnosis(dx, seg_speaker: dict[str, str], seg_text: dict[str, str],
+                      service_date: date, allowed_codes: dict, valid_from: date,
+                      icd_cfg: dict) -> DiagnosisCandidate:
+    """Verify one draft diagnosis against code table, date, certainty, speaker, and specificity."""
     issue: str | None = None
     if dx.icd10 not in allowed_codes:
         issue = "not in the verified code table (possible invented code)"
@@ -321,6 +440,13 @@ def _verify_diagnosis(dx, seg_speaker: dict[str, str], service_date: date,
         issue = "uncertain diagnosis is not coded (ICD-10-CM Guidelines IV.H)"
     elif not any(seg_speaker.get(sid) == "clinician" for sid in dx.source_ids):
         issue = "no clinician statement supports this diagnosis"
+    else:
+        clinician_text = " ".join(
+            seg_text[sid] for sid in dx.source_ids
+            if seg_speaker.get(sid) == "clinician" and sid in seg_text
+        ).lower()
+        if not _diagnosis_specificity_ok(dx.icd10, clinician_text, allowed_codes, icd_cfg):
+            issue = "code specificity not stated by the clinician"
 
     if issue is not None:
         return DiagnosisCandidate(
@@ -338,9 +464,11 @@ def verify_note(draft: NoteDraft, segments: list[TranscriptSegment], facts: list
                 model: str) -> SoapNote:
     """Check the LLM draft in code and return the SoapNote (rules in tasks/T06.md)."""
     seg_speaker = {s.segment_id: s.speaker for s in segments}
-    fact_ids = {f["id"] for f in facts}
+    seg_text = {s.segment_id: s.text for s in segments}
+    fact_text = {f["id"]: f["text"] for f in facts}
+    med_names = _medication_keywords()
     statements = [
-        _verify_statement(idx, stmt, seg_speaker, fact_ids)
+        _verify_statement(idx, stmt, seg_speaker, seg_text, fact_text, med_names)
         for idx, stmt in enumerate(draft.statements, 1)
     ]
 
@@ -353,7 +481,9 @@ def verify_note(draft: NoteDraft, segments: list[TranscriptSegment], facts: list
         if dx.icd10 in seen_codes:
             continue
         seen_codes.add(dx.icd10)
-        diagnoses.append(_verify_diagnosis(dx, seg_speaker, service_date, allowed_codes, valid_from))
+        diagnoses.append(
+            _verify_diagnosis(dx, seg_speaker, seg_text, service_date, allowed_codes, valid_from, icd_cfg)
+        )
 
     return SoapNote(
         note_id=note_id,
@@ -368,7 +498,16 @@ def verify_note(draft: NoteDraft, segments: list[TranscriptSegment], facts: list
 
 
 def _save_note(con: sqlite3.Connection, note: SoapNote) -> None:
-    """Persist note, note_statement, and diagnosis rows for `note`."""
+    """Persist note, note_statement, and diagnosis rows for `note` (refusing APPROVED overwrite)."""
+    existing = con.execute(
+        "SELECT status FROM note WHERE note_id = ? AND version = ?",
+        (note.note_id, note.version),
+    ).fetchone()
+    if existing is not None and existing["status"] == "APPROVED":
+        raise ValueError(
+            f"Cannot overwrite APPROVED note {note.note_id} v{note.version}; create a new version"
+        )
+
     con.execute(
         "INSERT OR REPLACE INTO note (note_id, version, encounter_id, status, model, prompt_version) "
         "VALUES (?, ?, ?, ?, ?, ?)",
@@ -425,9 +564,21 @@ def draft_note(con: sqlite3.Connection, referral: CareGapReferral, encounter_id:
     facts = chart_facts(con, referral.patient_id, service_date)
     user_prompt = build_note_input(segments, facts, service_date)
     draft = llm.generate(NOTE_SYSTEM_PROMPT, user_prompt, NoteDraft, NOTE_PROMPT_VERSION)
+
+    note_id = f"note-{encounter_id}"
+    latest = con.execute(
+        "SELECT version, status FROM note WHERE note_id = ? ORDER BY version DESC LIMIT 1",
+        (note_id,),
+    ).fetchone()
+    version = 1
+    if latest is not None:
+        version = latest["version"] + 1 if latest["status"] == "APPROVED" else latest["version"]
+
     note = verify_note(
-        draft, segments, facts, f"note-{encounter_id}", encounter_id, service_date, llm.model,
+        draft, segments, facts, note_id, encounter_id, service_date, llm.model,
     )
+    if version != note.version:
+        note = note.model_copy(update={"version": version})
     _save_note(con, note)
     return note
 
@@ -508,6 +659,14 @@ def build_claim_packet(con: sqlite3.Connection, referral: CareGapReferral, note:
 
     raw_id = f"{referral.patient_id}|{encounter_id}|{note.version}"
     claim_id = "clm-" + hashlib.sha256(raw_id.encode("utf-8")).hexdigest()[:16]
+
+    existing = con.execute(
+        "SELECT status, packet_json FROM claim WHERE claim_id = ?", (claim_id,)
+    ).fetchone()
+    if existing is not None and existing["status"] != "DRAFT":
+        stored_packet = ClaimPacket.model_validate_json(existing["packet_json"])
+        stored_packet.status = existing["status"]
+        return stored_packet
 
     enc = con.execute(
         "SELECT e.*, p.npi AS provider_npi FROM encounter e "

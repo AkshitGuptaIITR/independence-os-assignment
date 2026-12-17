@@ -152,3 +152,55 @@ def test_visit_outcome_from_approved_note() -> None:
     assert out.note_approved is True
     assert out.confirmed_icd10 == ["J45.901"]
     assert out.evidence_statement_ids == ["st01"]
+
+
+def test_stale_claim_status_ignored_and_logged() -> None:
+    """A lower-ranked ClaimResult does not move claim_status backwards or bump version (P2-2)."""
+    con, demo = _demo_gap()
+    apply_outcome(con, demo.gap_id, outcome=_make_outcome(demo.gap_id))
+    paid = apply_outcome(
+        con, demo.gap_id,
+        claim=ClaimResult(gap_id=demo.gap_id, claim_id="clm-123", encounter_id=DEMO_FOLLOWUP, claim_status="PAID"),
+    )
+    assert paid.claim_status == "PAID"
+    assert paid.version == 3
+
+    stale = apply_outcome(
+        con, demo.gap_id,
+        claim=ClaimResult(gap_id=demo.gap_id, claim_id="clm-123", encounter_id=DEMO_FOLLOWUP, claim_status="PENDING"),
+    )
+    assert stale.claim_status == "PAID"
+    assert stale.version == 3
+
+    ev = con.execute(
+        "SELECT reason FROM workflow_event WHERE entity_id = ? ORDER BY seq DESC LIMIT 1",
+        (demo.gap_id,),
+    ).fetchone()
+    assert ev["reason"] == "stale claim status ignored"
+
+
+def test_closed_gap_stays_closed_and_success_clears_outcome_failures() -> None:
+    """Passing outcome leaves CLOSED gap CLOSED and clears earlier outcome failure reasons (P3-2)."""
+    con = connect(":memory:")
+    load_ehr(con)
+    con.execute(
+        "INSERT INTO condition (patient_id, encounter_id, code_system, code, description, onset) "
+        "VALUES (?, ?, 'SNOMED', '190905008', 'Cystic fibrosis', '2020-01-01')",
+        (DEMO_PATIENT, DEMO_FOLLOWUP),
+    )
+    con.commit()
+    closed_gap = next(g for g in find_gaps(con, date(2026, 6, 13)) if g.patient_id == DEMO_PATIENT)
+    assert closed_gap.status == "CLOSED"
+
+    after_pass = apply_outcome(con, closed_gap.gap_id, outcome=_make_outcome(closed_gap.gap_id))
+    assert after_pass.status == "CLOSED"
+    assert after_pass.numerator_met is False
+
+    con2, demo2 = _demo_gap()
+    failed = apply_outcome(
+        con2, demo2.gap_id, outcome=_make_outcome(demo2.gap_id, visit_date=date(2026, 6, 13)),
+    )
+    assert any("same day" in r for r in failed.reasons)
+    succeeded = apply_outcome(con2, demo2.gap_id, outcome=_make_outcome(demo2.gap_id))
+    assert succeeded.status == "FOLLOWUP_COMPLETED"
+    assert succeeded.reasons == []

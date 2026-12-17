@@ -30,7 +30,7 @@ Do them in this order. `C` tasks are Claude's (decisions and gold labels), not A
 | T08 | RCM: rule checks before approval | T07 | todo |
 | T09 | Mock payer and submission (retry, duplicates, delay) | T08 | todo |
 | T10 | Visit outcome and Guardian gap update | T09 | todo |
-| C1 | Demo visit file `data/visits/v01_demo_37d59dbe.json` | — | Claude |
+| C1 | Demo visit file `data/visits/v01_demo_37d59dbe.json` | — | written, awaiting user review |
 | T12 | Visit loader, overrides, transcript loading | C1 | todo |
 | T11 | Pipeline and `demo` command | T10, T12 | todo |
 | C2 | Visits v02–v20 with gold labels (8+ hard) | C1 | Claude + user |

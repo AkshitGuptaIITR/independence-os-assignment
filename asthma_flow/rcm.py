@@ -111,6 +111,17 @@ def _check_coverage(con: sqlite3.Connection, packet: ClaimPacket) -> list[ClaimI
     return []
 
 
+def _check_timely_filing(packet: ClaimPacket, submit_on: date, payer_cfg: dict) -> list[ClaimIssue]:
+    """R11: verify submission date is within timely_filing_days of service_date."""
+    days_elapsed = (submit_on - packet.service_date).days
+    if days_elapsed > payer_cfg["timely_filing_days"]:
+        return [issue(
+            "R11",
+            f"Submission on {submit_on.isoformat()} is {days_elapsed} days after service_date (limit {payer_cfg['timely_filing_days']})",
+        )]
+    return []
+
+
 def precheck(con: sqlite3.Connection, packet: ClaimPacket, note, submit_on: date) -> list[ClaimIssue]:
     """Run R01-R13 and W01 on an unapproved packet and return all issues found (empty = clean).
     `note` is the SoapNote the packet came from (needed for R05 and W01)."""
@@ -191,12 +202,7 @@ def precheck(con: sqlite3.Connection, packet: ClaimPacket, note, submit_on: date
                 issues.append(issue("R10", f"Service line {line.code} invalid diagnosis pointers {bad_ptrs}"))
 
     # R11
-    days_elapsed = (submit_on - packet.service_date).days
-    if days_elapsed > payer_cfg["timely_filing_days"]:
-        issues.append(issue(
-            "R11",
-            f"Submission on {submit_on.isoformat()} is {days_elapsed} days after service_date (limit {payer_cfg['timely_filing_days']})",
-        ))
+    issues.extend(_check_timely_filing(packet, submit_on, payer_cfg))
 
     # R12
     pa_codes = set(payer_cfg["prior_auth_required_codes"])
@@ -211,9 +217,12 @@ def precheck(con: sqlite3.Connection, packet: ClaimPacket, note, submit_on: date
 
     # W01
     if note is not None:
-        flagged = [st.statement_id for st in note.statements if st.status in ("conflicting", "not_supported")]
+        flagged = [
+            st.statement_id for st in note.statements
+            if st.status in ("conflicting", "not_supported") or st.flags
+        ]
         if flagged:
-            issues.append(issue("W01", f"Note contains non-supported statements: {', '.join(flagged)}"))
+            issues.append(issue("W01", f"Note contains flagged or non-supported statements: {', '.join(flagged)}"))
 
     return issues
 
@@ -259,7 +268,20 @@ def submit(con: sqlite3.Connection, packet: ClaimPacket, approval: ApprovalRecor
     same key; poll status up to max_polls (still PENDING after that -> leave PENDING);
     record every response in claim_event and every status change in workflow_event.
     """
+    existing = con.execute(
+        "SELECT status FROM claim WHERE claim_id = ?", (packet.claim_id,)
+    ).fetchone()
     if not approval_mod.is_valid(packet, approval):
+        if existing is not None and existing["status"] == "APPROVED":
+            _set_claim_status(
+                con, packet, "APPROVED", "AWAITING_APPROVAL",
+                "G01: missing or invalid approval",
+            )
+            con.execute(
+                "UPDATE claim SET content_hash = NULL WHERE claim_id = ?",
+                (packet.claim_id,),
+            )
+            con.commit()
         return ClaimResult(
             gap_id=packet.gap_id,
             claim_id=packet.claim_id,
@@ -270,9 +292,6 @@ def submit(con: sqlite3.Connection, packet: ClaimPacket, approval: ApprovalRecor
             status_polls=0,
         )
 
-    existing = con.execute(
-        "SELECT status FROM claim WHERE claim_id = ?", (packet.claim_id,)
-    ).fetchone()
     if existing is not None and existing["status"] in _POST_SUBMIT_STATUSES:
         last_ev = con.execute(
             "SELECT carc_json FROM claim_event WHERE claim_id = ? ORDER BY seq DESC LIMIT 1",
@@ -290,6 +309,19 @@ def submit(con: sqlite3.Connection, packet: ClaimPacket, approval: ApprovalRecor
         )
 
     prev_status = existing["status"] if existing is not None else packet.status
+    r11_issues = _check_timely_filing(packet, submit_on, cfg("payer_mock_qhp"))
+    if r11_issues:
+        _set_claim_status(con, packet, prev_status, "VALIDATION_FAILED", r11_issues[0].message)
+        return ClaimResult(
+            gap_id=packet.gap_id,
+            claim_id=packet.claim_id,
+            encounter_id=packet.encounter_id,
+            claim_status="VALIDATION_FAILED",
+            blocking_rules=["R11"],
+            submit_attempts=0,
+            status_polls=0,
+        )
+
     _set_claim_status(con, packet, prev_status, "SUBMITTED", "submitting to payer")
 
     resp: PayerResponse | None = None
@@ -302,11 +334,15 @@ def submit(con: sqlite3.Connection, packet: ClaimPacket, approval: ApprovalRecor
             break
         except TransientPayerError:
             if attempt == max_attempts:
+                _set_claim_status(
+                    con, packet, "SUBMITTED", "APPROVED",
+                    f"payer unavailable after {max_attempts} attempts",
+                )
                 return ClaimResult(
                     gap_id=packet.gap_id,
                     claim_id=packet.claim_id,
                     encounter_id=packet.encounter_id,
-                    claim_status="SUBMITTED",
+                    claim_status="APPROVED",
                     submit_attempts=submit_attempts,
                     status_polls=0,
                 )

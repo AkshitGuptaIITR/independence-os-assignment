@@ -55,12 +55,37 @@ def test_build_checklist_demo_patient() -> None:
     assert "2026-07-13" in measure_items[0].text
     assert "2026-06-20" in measure_items[0].text
 
+    cov_items = [i for i in checklist.items if i.category == "coverage"]
+    assert len(cov_items) == 1
+    assert cov_items[0].source_ids[0].startswith("chart:coverage:")
+
     ask_items = [i for i in checklist.items if i.category == "ask" and i.kind == "to_ask"]
     assert len(ask_items) == 7
 
     for item in checklist.items:
         low = item.text.lower()
         assert not re.search(r"\b(prescribe|increase|start)\b", low)
+
+
+def test_build_checklist_stopped_controller_emits_conflict() -> None:
+    """A controller stopped before the episode with no active controller emits kind='conflict' (P3-9)."""
+    con = connect(":memory:")
+    load_ehr(con)
+    con.execute(
+        "DELETE FROM medication WHERE patient_id = ? AND code = ? AND stop IS NULL",
+        (DEMO_PATIENT, "896001"),
+    )
+    con.commit()
+
+    gaps = find_gaps(con, date(2026, 6, 13))
+    demo = next(g for g in gaps if g.patient_id == DEMO_PATIENT)
+    checklist = build_checklist(con, demo)
+
+    conflicts = [i for i in checklist.items if i.kind == "conflict"]
+    assert len(conflicts) == 1
+    assert conflicts[0].category == "medications"
+    assert conflicts[0].source_ids == ["chart:med:896001"]
+    assert "Stopped controller" in conflicts[0].text
 
 
 def test_build_checklist_missing_controller_and_coverage() -> None:

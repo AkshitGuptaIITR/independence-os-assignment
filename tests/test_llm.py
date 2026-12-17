@@ -90,3 +90,67 @@ def test_refresh_ignores_cache_and_requires_key(
 
     with pytest.raises(LLMUnavailable):
         client.generate("sys", "usr", NoteDraft, "note-v1")
+
+
+def test_empty_or_invalid_json_raises_llm_unavailable_without_caching(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Empty or invalid JSON responses raise LLMUnavailable and write no cache file (P3-4)."""
+    from types import SimpleNamespace
+    from google import genai
+
+    monkeypatch.setenv("GEMINI_API_KEY", "fake-key")
+    for bad_text in (None, "", "not json", "{}"):
+        class _BadClient:
+            def __init__(self, api_key: str):
+                self.models = SimpleNamespace(
+                    generate_content=lambda **kw: SimpleNamespace(text=bad_text)
+                )
+
+        monkeypatch.setattr(genai, "Client", _BadClient)
+        client = GeminiClient(model="gemini-2.5-flash", cache_dir=tmp_path)
+        with pytest.raises(LLMUnavailable):
+            client.generate("sys", "usr", NoteDraft, "note-v2")
+    assert list(tmp_path.glob("*.json")) == []
+
+
+def test_network_error_retries_and_recovers_or_raises_llm_unavailable(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Transient network errors retry up to 3 attempts, succeeding on recovery or raising LLMUnavailable (P3-4)."""
+    from types import SimpleNamespace
+    from google import genai
+
+    monkeypatch.setenv("GEMINI_API_KEY", "fake-key")
+    monkeypatch.setattr("asthma_flow.llm.time.sleep", lambda _: None)
+
+    attempts = {"n": 0}
+    payload = json.dumps(_sample_draft_payload())
+
+    def _flaky_generate(**kw):
+        attempts["n"] += 1
+        if attempts["n"] < 3:
+            raise ConnectionError("transient network drop")
+        return SimpleNamespace(text=payload)
+
+    class _FlakyClient:
+        def __init__(self, api_key: str):
+            self.models = SimpleNamespace(generate_content=_flaky_generate)
+
+    monkeypatch.setattr(genai, "Client", _FlakyClient)
+    client = GeminiClient(model="gemini-2.5-flash", cache_dir=tmp_path)
+    result = client.generate("sys", "usr", NoteDraft, "note-v2")
+    assert isinstance(result, NoteDraft)
+    assert attempts["n"] == 3
+
+    def _always_fail(**kw):
+        raise TimeoutError("timed out")
+
+    class _DeadClient:
+        def __init__(self, api_key: str):
+            self.models = SimpleNamespace(generate_content=_always_fail)
+
+    monkeypatch.setattr(genai, "Client", _DeadClient)
+    client2 = GeminiClient(model="gemini-2.5-flash", refresh=True, cache_dir=tmp_path)
+    with pytest.raises(LLMUnavailable):
+        client2.generate("sys", "usr", NoteDraft, "note-v2")
