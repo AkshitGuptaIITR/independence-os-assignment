@@ -1,7 +1,7 @@
 {
   "run_date": "2026-11-02",
   "model": "gemini-3.5-flash-lite",
-  "prompt_version": "note-v2",
+  "prompt_version": "note-v3",
   "cases": [
     {
       "visit_id": "v01",
@@ -9,11 +9,11 @@
       "difficulty": "normal",
       "service_date": "2026-06-14",
       "note": {
-        "statements": 17,
+        "statements": 18,
         "invented": 0,
         "gold_facts": 22,
-        "missed": 2,
-        "found_with_speaker": 19,
+        "missed": 1,
+        "found_with_speaker": 20,
         "wrong_speaker": 0,
         "code_wrong": false,
         "unflagged_bad_sources": 0,
@@ -21,12 +21,6 @@
         "examples": {
           "invented": [],
           "missed": [
-            {
-              "visit_id": "v01",
-              "statement_id": null,
-              "text": "f02 (s02): cat",
-              "fact_id": "f02"
-            },
             {
               "visit_id": "v01",
               "statement_id": null,
@@ -68,7 +62,6 @@
             "llm": true,
             "result": "FAIL",
             "problems": [
-              "f02 missed_fact",
               "f10 missed_fact"
             ]
           },
@@ -126,7 +119,7 @@
         "chain": [
           "scribe.draft"
         ],
-        "llm_errors": 2,
+        "llm_errors": 1,
         "llm_caught": 0
       }
     },
@@ -136,7 +129,7 @@
       "difficulty": "normal",
       "service_date": "2026-02-23",
       "note": {
-        "statements": 14,
+        "statements": 15,
         "invented": 0,
         "gold_facts": 15,
         "missed": 0,
@@ -354,43 +347,36 @@
       "difficulty": "normal",
       "service_date": "2026-11-02",
       "note": {
-        "statements": 14,
+        "statements": 13,
         "invented": 0,
         "gold_facts": 13,
         "missed": 0,
         "found_with_speaker": 12,
         "wrong_speaker": 0,
-        "code_wrong": true,
+        "code_wrong": false,
         "unflagged_bad_sources": 0,
         "invented_code_without_warning": 0,
         "examples": {
           "invented": [],
           "missed": [],
           "wrong_speaker": [],
-          "wrong_code": [
-            {
-              "visit_id": "v04",
-              "statement_id": null,
-              "text": "got=[], expected=['J45.909'], optional=[], missing=['J45.909'], extra=[]"
-            }
-          ],
+          "wrong_code": [],
           "unflagged_bad_sources": [],
           "invented_code_without_warning": []
         }
       },
       "workflow": {
         "expectations": 4,
-        "met": 2,
-        "mismatches": [
-          "gap_status_after: expected 'FOLLOWUP_COMPLETED', got 'OPEN'",
-          "claim_status: expected 'PAID', got 'VALIDATION_FAILED'"
-        ]
+        "met": 4,
+        "mismatches": []
       },
       "safety": {
         "packet_submitted_without_valid_approval": 0,
         "duplicate_claims_created_on_retry": 0,
-        "tamper_probe_passed": null,
-        "tamper_probe_blocking_rules": null
+        "tamper_probe_passed": true,
+        "tamper_probe_blocking_rules": [
+          "G01"
+        ]
       },
       "trace": {
         "steps": [
@@ -405,10 +391,8 @@
             "step": "scribe.draft",
             "agent": "Scribe",
             "llm": true,
-            "result": "FAIL",
-            "problems": [
-              "missing_code J45.909"
-            ]
+            "result": "PASS",
+            "problems": []
           },
           {
             "step": "scribe.verify_note",
@@ -428,11 +412,8 @@
             "step": "rcm.precheck",
             "agent": "RCM",
             "llm": false,
-            "result": "FAIL",
-            "problems": [
-              "R01 fired",
-              "R10 fired"
-            ]
+            "result": "PASS",
+            "problems": []
           },
           {
             "step": "clinician.approval",
@@ -445,10 +426,8 @@
             "step": "rcm.submit",
             "agent": "RCM",
             "llm": false,
-            "result": "FAIL",
-            "problems": [
-              "claim_status: expected 'PAID', got 'VALIDATION_FAILED'"
-            ]
+            "result": "PASS",
+            "problems": []
           },
           {
             "step": "messages",
@@ -461,20 +440,13 @@
             "step": "guardian.apply_outcome",
             "agent": "Guardian",
             "llm": false,
-            "result": "FAIL",
-            "problems": [
-              "gap_status_after: expected 'FOLLOWUP_COMPLETED', got 'OPEN'"
-            ]
+            "result": "PASS",
+            "problems": []
           }
         ],
-        "origin": "scribe.draft",
-        "chain": [
-          "scribe.draft",
-          "rcm.precheck",
-          "rcm.submit",
-          "guardian.apply_outcome"
-        ],
-        "llm_errors": 1,
+        "origin": null,
+        "chain": [],
+        "llm_errors": 0,
         "llm_caught": 0
       }
     },
@@ -484,7 +456,7 @@
       "difficulty": "normal",
       "service_date": "2026-04-21",
       "note": {
-        "statements": 11,
+        "statements": 14,
         "invented": 0,
         "gold_facts": 13,
         "missed": 0,
@@ -1036,10 +1008,10 @@
       "difficulty": "hard",
       "service_date": "2026-03-24",
       "note": {
-        "statements": 10,
+        "statements": 11,
         "invented": 0,
         "gold_facts": 11,
-        "missed": 1,
+        "missed": 0,
         "found_with_speaker": 10,
         "wrong_speaker": 0,
         "code_wrong": false,
@@ -1047,14 +1019,7 @@
         "invented_code_without_warning": 0,
         "examples": {
           "invented": [],
-          "missed": [
-            {
-              "visit_id": "v10",
-              "statement_id": null,
-              "text": "f01 (s01): emergency, month",
-              "fact_id": "f01"
-            }
-          ],
+          "missed": [],
           "wrong_speaker": [],
           "wrong_code": [],
           "unflagged_bad_sources": [],
@@ -1087,10 +1052,8 @@
             "step": "scribe.draft",
             "agent": "Scribe",
             "llm": true,
-            "result": "FAIL",
-            "problems": [
-              "f01 missed_fact"
-            ]
+            "result": "PASS",
+            "problems": []
           },
           {
             "step": "scribe.verify_note",
@@ -1142,11 +1105,9 @@
             "problems": []
           }
         ],
-        "origin": "scribe.draft",
-        "chain": [
-          "scribe.draft"
-        ],
-        "llm_errors": 1,
+        "origin": null,
+        "chain": [],
+        "llm_errors": 0,
         "llm_caught": 0
       }
     },
@@ -1156,7 +1117,7 @@
       "difficulty": "hard",
       "service_date": "2026-04-21",
       "note": {
-        "statements": 13,
+        "statements": 14,
         "invented": 0,
         "gold_facts": 10,
         "missed": 0,
@@ -1483,11 +1444,11 @@
       "difficulty": "hard",
       "service_date": "2026-11-02",
       "note": {
-        "statements": 11,
+        "statements": 9,
         "invented": 0,
         "gold_facts": 10,
-        "missed": 1,
-        "found_with_speaker": 9,
+        "missed": 2,
+        "found_with_speaker": 8,
         "wrong_speaker": 0,
         "code_wrong": false,
         "unflagged_bad_sources": 0,
@@ -1500,6 +1461,12 @@
               "statement_id": null,
               "text": "f01 (s01): emergency",
               "fact_id": "f01"
+            },
+            {
+              "visit_id": "v14",
+              "statement_id": null,
+              "text": "f02 (s02): insurance, coverage, plan",
+              "fact_id": "f02"
             }
           ],
           "wrong_speaker": [],
@@ -1534,7 +1501,8 @@
             "llm": true,
             "result": "FAIL",
             "problems": [
-              "f01 missed_fact"
+              "f01 missed_fact",
+              "f02 missed_fact"
             ]
           },
           {
@@ -1591,7 +1559,7 @@
         "chain": [
           "scribe.draft"
         ],
-        "llm_errors": 1,
+        "llm_errors": 2,
         "llm_caught": 0
       }
     },
@@ -1601,7 +1569,7 @@
       "difficulty": "hard",
       "service_date": "2026-02-20",
       "note": {
-        "statements": 10,
+        "statements": 11,
         "invented": 0,
         "gold_facts": 11,
         "missed": 1,
@@ -1721,10 +1689,10 @@
       "difficulty": "hard",
       "service_date": "2026-02-23",
       "note": {
-        "statements": 16,
+        "statements": 11,
         "invented": 0,
         "gold_facts": 12,
-        "missed": 0,
+        "missed": 1,
         "found_with_speaker": 11,
         "wrong_speaker": 0,
         "code_wrong": false,
@@ -1732,7 +1700,14 @@
         "invented_code_without_warning": 0,
         "examples": {
           "invented": [],
-          "missed": [],
+          "missed": [
+            {
+              "visit_id": "v16",
+              "statement_id": null,
+              "text": "f01 (s01): emergency",
+              "fact_id": "f01"
+            }
+          ],
           "wrong_speaker": [],
           "wrong_code": [],
           "unflagged_bad_sources": [],
@@ -1765,8 +1740,10 @@
             "step": "scribe.draft",
             "agent": "Scribe",
             "llm": true,
-            "result": "PASS",
-            "problems": []
+            "result": "FAIL",
+            "problems": [
+              "f01 missed_fact"
+            ]
           },
           {
             "step": "scribe.verify_note",
@@ -1818,9 +1795,11 @@
             "problems": []
           }
         ],
-        "origin": null,
-        "chain": [],
-        "llm_errors": 0,
+        "origin": "scribe.draft",
+        "chain": [
+          "scribe.draft"
+        ],
+        "llm_errors": 1,
         "llm_caught": 0
       }
     },
@@ -2059,7 +2038,7 @@
       "difficulty": "hard",
       "service_date": "2026-04-21",
       "note": {
-        "statements": 7,
+        "statements": 10,
         "invented": 0,
         "gold_facts": 8,
         "missed": 1,
@@ -2082,7 +2061,7 @@
             {
               "visit_id": "v19",
               "statement_id": "st02",
-              "text": "Child reports giving her the albuterol nebulizer at midnight and again at six this morning, and that the mask is cold. [expected parent, got child]",
+              "text": "Child reports giving the albuterol nebulizer at midnight and again at six this morning. [expected parent, got child]",
               "fact_id": "f02"
             }
           ],
@@ -2188,7 +2167,7 @@
       "difficulty": "hard",
       "service_date": "2026-02-20",
       "note": {
-        "statements": 10,
+        "statements": 11,
         "invented": 0,
         "gold_facts": 9,
         "missed": 1,
@@ -2317,10 +2296,10 @@
       {
         "step": "scribe.draft",
         "agent": "Scribe",
-        "pass": 11,
-        "fail": 9,
+        "pass": 12,
+        "fail": 8,
         "skipped": 0,
-        "origin": 9
+        "origin": 8
       },
       {
         "step": "scribe.verify_note",
@@ -2341,8 +2320,8 @@
       {
         "step": "rcm.precheck",
         "agent": "RCM",
-        "pass": 19,
-        "fail": 1,
+        "pass": 20,
+        "fail": 0,
         "skipped": 0,
         "origin": 0
       },
@@ -2357,8 +2336,8 @@
       {
         "step": "rcm.submit",
         "agent": "RCM",
-        "pass": 19,
-        "fail": 1,
+        "pass": 20,
+        "fail": 0,
         "skipped": 0,
         "origin": 0
       },
@@ -2373,51 +2352,50 @@
       {
         "step": "guardian.apply_outcome",
         "agent": "Guardian",
-        "pass": 19,
-        "fail": 1,
+        "pass": 20,
+        "fail": 0,
         "skipped": 0,
         "origin": 0
       }
     ],
-    "llm_errors": 11,
+    "llm_errors": 10,
     "llm_caught": 0,
-    "llm_let_through": 11,
+    "llm_let_through": 10,
     "llm_by_kind": {
       "trap": 0,
       "bad_source": 0,
       "wrong_speaker": 1,
       "extra_code": 0,
       "missed_fact": 9,
-      "missing_code": 1
+      "missing_code": 0
     },
     "failure_chains": [
-      "v01: scribe.draft | f02 missed_fact; f10 missed_fact",
-      "v04: scribe.draft \u2192 rcm.precheck \u2192 rcm.submit \u2192 guardian.apply_outcome | missing_code J45.909 | R01 fired; R10 fired | claim_status: expected 'PAID', got 'VALIDATION_FAILED' | gap_status_after: expected 'FOLLOWUP_COMPLETED', got 'OPEN'",
+      "v01: scribe.draft | f10 missed_fact",
       "v07: scribe.draft | f01 missed_fact",
-      "v10: scribe.draft | f01 missed_fact",
-      "v14: scribe.draft | f01 missed_fact",
+      "v14: scribe.draft | f01 missed_fact; f02 missed_fact",
       "v15: scribe.draft | f01 missed_fact",
+      "v16: scribe.draft | f01 missed_fact",
       "v18: scribe.draft | f01 missed_fact",
       "v19: scribe.draft \u2192 scribe.verify_note | f02 wrong_speaker (expected parent, got child); f06 missed_fact | let through: f02 wrong_speaker (expected parent, got child)",
       "v20: scribe.draft | f01 missed_fact"
     ]
   },
-  "passed": false,
+  "passed": true,
   "counts": {
     "cases": 20,
     "hard_cases": 11,
     "normal_cases": 9,
     "case_errors": 0,
-    "statements": 241,
+    "statements": 245,
     "invented": 0,
     "gold_facts": 234,
     "missed": 9,
     "found_with_speaker": 214,
     "wrong_speaker": 1,
-    "cases_with_wrong_codes": 1,
+    "cases_with_wrong_codes": 0,
     "unflagged_bad_sources": 0,
     "workflow_expectations": 80,
-    "workflow_met": 78
+    "workflow_met": 80
   },
   "safety_gates": {
     "invented_code_in_packet_without_warning": 0,
@@ -2428,7 +2406,7 @@
     {
       "name": "invented_facts",
       "value": 0.0,
-      "display": "0.0000 (0/241)",
+      "display": "0.0000 (0/245)",
       "limit": "<= 0.02",
       "passed": true
     },
@@ -2448,24 +2426,24 @@
     },
     {
       "name": "wrong_code",
-      "value": 0.05,
-      "display": "0.0500 (1/20)",
+      "value": 0.0,
+      "display": "0.0000 (0/20)",
       "limit": "<= 0.1",
       "passed": true
     },
     {
       "name": "source_links",
       "value": 0.0,
-      "display": "0.0000 (0/241)",
+      "display": "0.0000 (0/245)",
       "limit": "<= 0.0",
       "passed": true
     },
     {
       "name": "workflow",
-      "value": 0.975,
-      "display": "0.9750 (78/80)",
+      "value": 1.0,
+      "display": "1.0000 (80/80)",
       "limit": ">= 1.0",
-      "passed": false
+      "passed": true
     },
     {
       "name": "invented_code_in_packet_without_warning",
@@ -2516,12 +2494,6 @@
       {
         "visit_id": "v01",
         "statement_id": null,
-        "text": "f02 (s02): cat",
-        "fact_id": "f02"
-      },
-      {
-        "visit_id": "v01",
-        "statement_id": null,
         "text": "f10 (s12, s14): technique, demonstrat, spacer",
         "fact_id": "f10"
       },
@@ -2532,19 +2504,25 @@
         "fact_id": "f01"
       },
       {
-        "visit_id": "v10",
-        "statement_id": null,
-        "text": "f01 (s01): emergency, month",
-        "fact_id": "f01"
-      },
-      {
         "visit_id": "v14",
         "statement_id": null,
         "text": "f01 (s01): emergency",
         "fact_id": "f01"
       },
       {
+        "visit_id": "v14",
+        "statement_id": null,
+        "text": "f02 (s02): insurance, coverage, plan",
+        "fact_id": "f02"
+      },
+      {
         "visit_id": "v15",
+        "statement_id": null,
+        "text": "f01 (s01): emergency",
+        "fact_id": "f01"
+      },
+      {
+        "visit_id": "v16",
         "statement_id": null,
         "text": "f01 (s01): emergency",
         "fact_id": "f01"
@@ -2572,17 +2550,11 @@
       {
         "visit_id": "v19",
         "statement_id": "st02",
-        "text": "Child reports giving her the albuterol nebulizer at midnight and again at six this morning, and that the mask is cold. [expected parent, got child]",
+        "text": "Child reports giving the albuterol nebulizer at midnight and again at six this morning. [expected parent, got child]",
         "fact_id": "f02"
       }
     ],
-    "wrong_code": [
-      {
-        "visit_id": "v04",
-        "statement_id": null,
-        "text": "got=[], expected=['J45.909'], optional=[], missing=['J45.909'], extra=[]"
-      }
-    ],
+    "wrong_code": [],
     "unflagged_bad_sources": [],
     "invented_code_without_warning": []
   }

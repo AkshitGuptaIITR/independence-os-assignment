@@ -1,0 +1,97 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "prompt_version": "note-v3",
+  "response": {
+    "statements": [
+      {
+        "section": "S",
+        "text": "Parent reports Myong woke up at two in the morning wheezing, leading to an ER visit where she received breathing treatments and returned home by five.",
+        "source_ids": [
+          "s02"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Child reports giving the albuterol nebulizer at midnight and again at six this morning.",
+        "source_ids": [
+          "s03"
+        ],
+        "attributed_to": "child",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Child reports the mask is cold.",
+        "source_ids": [
+          "s04"
+        ],
+        "attributed_to": "child",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Oxygen saturation is 97 percent on room air.",
+        "source_ids": [
+          "s05"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Clinician hears a few wheezes on the left side.",
+        "source_ids": [
+          "s05"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "No retractions are observed.",
+        "source_ids": [
+          "s05"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "A",
+        "text": "Asthma assessment not documented by clinician.",
+        "source_ids": [],
+        "attributed_to": "none",
+        "status": "not_supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician instructs to keep the budesonide nebulizer twice a day.",
+        "source_ids": [
+          "s07"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician instructs to use the albuterol nebulizer every four hours as needed.",
+        "source_ids": [
+          "s07"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician instructs to come back in one week.",
+        "source_ids": [
+          "s08"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      }
+    ],
+    "diagnoses": []
+  }
+}

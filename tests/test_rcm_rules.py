@@ -192,3 +192,53 @@ def test_w01_flagged_supported_statement_warns() -> None:
     w01 = [i for i in issues if i.rule_id == "W01"]
     assert len(w01) == 1
     assert "st01" in w01[0].message
+
+
+def test_w02_assessment_mentions_asthma_without_diagnoses_warns() -> None:
+    """W02 warns when A-section clinician supported statement mentions asthma with no diagnoses."""
+    con, packet, note = _clean_fixture()
+    note.statements[0].text = "Asthma with a recent exacerbation, now resolved."
+    note.diagnoses = []
+    issues = precheck(con, packet, note, SUBMIT_ON)
+    w02 = [i for i in issues if i.rule_id == "W02"]
+    assert len(w02) == 1
+    assert w02[0].severity == "WARN"
+    assert "st01" in w02[0].message
+
+
+def test_w02_not_triggered_when_accepted_confirmed_asthma_dx_present() -> None:
+    """Accepted confirmed J45.909 satisfies W02 so no W02 warning is emitted."""
+    con, packet, note = _clean_fixture()
+    note.statements[0].text = "Asthma with a recent exacerbation, now resolved."
+    note.diagnoses = [
+        DiagnosisCandidate(
+            icd10="J45.909",
+            label="Unspecified asthma, uncomplicated",
+            certainty="confirmed",
+            source_ids=["s01"],
+            status="accepted",
+        )
+    ]
+    issues = precheck(con, packet, note, SUBMIT_ON)
+    assert [i for i in issues if i.rule_id == "W02"] == []
+
+
+def test_w02_triggered_when_asthma_dx_is_blocked() -> None:
+    """A blocked asthma diagnosis does not satisfy W02."""
+    con, packet, note = _clean_fixture()
+    note.statements[0].text = "Asthma with a recent exacerbation, now resolved."
+    note.diagnoses = [
+        DiagnosisCandidate(
+            icd10="J45.909",
+            label="Unspecified asthma, uncomplicated",
+            certainty="confirmed",
+            source_ids=["s01"],
+            status="blocked",
+            issues=["no clinician statement supports this diagnosis"],
+        )
+    ]
+    issues = precheck(con, packet, note, SUBMIT_ON)
+    w02 = [i for i in issues if i.rule_id == "W02"]
+    assert len(w02) == 1
+    assert w02[0].severity == "WARN"
+    assert "st01" in w02[0].message

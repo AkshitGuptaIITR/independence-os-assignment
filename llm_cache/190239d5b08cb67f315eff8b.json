@@ -1,0 +1,127 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "prompt_version": "note-v3",
+  "response": {
+    "statements": [
+      {
+        "section": "S",
+        "text": "Parent reports that the patient was in the emergency room on Wednesday for asthma.",
+        "source_ids": [
+          "s01",
+          "chart:enc:b9749922-107e-4949-d4ac-ea56ee40aaa0"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports that the patient started wheezing at daycare in the morning, which got worse in the car.",
+        "source_ids": [
+          "s02"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports that the emergency room provided breathing treatments and watched the patient for an hour.",
+        "source_ids": [
+          "s04"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports that the patient needed the albuterol nebulizer every four hours the first night and only twice yesterday.",
+        "source_ids": [
+          "s06"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Child reports not liking the mask because it smells funny.",
+        "source_ids": [
+          "s07"
+        ],
+        "attributed_to": "child",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports that the patient fights on the Pulmicort at night because of the mask.",
+        "source_ids": [
+          "s08"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Oxygen saturation is 97 percent on room air.",
+        "source_ids": [
+          "s09"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Clinician hears scattered wheezes on both sides and no retractions.",
+        "source_ids": [
+          "s09"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "A",
+        "text": "Clinician assesses the patient with asthma with an acute exacerbation.",
+        "source_ids": [
+          "s10"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician instructs to keep the Pulmicort nebulizer twice a day and let her pick a sticker for the mask.",
+        "source_ids": [
+          "s11"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician instructs to use the albuterol nebulizer every four hours as needed for wheeze.",
+        "source_ids": [
+          "s12"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician instructs to return in one week.",
+        "source_ids": [
+          "s13"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      }
+    ],
+    "diagnoses": [
+      {
+        "icd10": "J45.901",
+        "label": "Unspecified asthma with (acute) exacerbation",
+        "certainty": "confirmed",
+        "source_ids": [
+          "s10"
+        ]
+      }
+    ]
+  }
+}

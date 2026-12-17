@@ -1,0 +1,147 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "prompt_version": "note-v3",
+  "response": {
+    "statements": [
+      {
+        "section": "S",
+        "text": "Parent reports Myong was seen in the emergency room early yesterday morning for asthma.",
+        "source_ids": [
+          "s01",
+          "chart:enc:d11d0f5f-8649-4e60-c06a-b8197b111d7a"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports Myong woke up at about three in the morning coughing and wheezing and couldn't settle, leading to the emergency room visit.",
+        "source_ids": [
+          "s02"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports Myong received breathing treatments in the emergency room.",
+        "source_ids": [
+          "s02"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports Myong has been better since getting home and is playing, but still coughs when she laughs.",
+        "source_ids": [
+          "s04"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Child reports her tummy hurt when she was coughing.",
+        "source_ids": [
+          "s05"
+        ],
+        "attributed_to": "child",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports Myong uses albuterol every four hours since yesterday and budesonide at night, and forgets the morning dose sometimes.",
+        "source_ids": [
+          "s07",
+          "chart:med:351109",
+          "chart:med:630208"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Oxygen saturation is 97 percent on room air.",
+        "source_ids": [
+          "s08"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "A faint wheeze is heard on the right side.",
+        "source_ids": [
+          "s08"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Patient is breathing comfortably.",
+        "source_ids": [
+          "s08"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "A",
+        "text": "Clinician assesses asthma with an acute exacerbation, improving.",
+        "source_ids": [
+          "s09"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician instructs to give the budesonide nebulizer twice a day, morning and night, and suggests setting a phone alarm for the morning dose.",
+        "source_ids": [
+          "s10"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician instructs to keep the albuterol nebulizer every four hours as needed for the next two days, then only when she is coughing or wheezing.",
+        "source_ids": [
+          "s11"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician advises to return to the emergency room if the patient is working hard to breathe or if the albuterol is not lasting four hours.",
+        "source_ids": [
+          "s12"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician plans to see the patient again in two weeks.",
+        "source_ids": [
+          "s13"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      }
+    ],
+    "diagnoses": [
+      {
+        "icd10": "J45.901",
+        "label": "Unspecified asthma with (acute) exacerbation",
+        "certainty": "confirmed",
+        "source_ids": [
+          "s09"
+        ]
+      }
+    ]
+  }
+}

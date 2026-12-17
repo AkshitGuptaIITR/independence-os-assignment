@@ -1,0 +1,136 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "prompt_version": "note-v3",
+  "response": {
+    "statements": [
+      {
+        "section": "S",
+        "text": "Parent reports child was in the emergency room two nights ago for asthma.",
+        "source_ids": [
+          "s01",
+          "chart:enc:bec25def-e2ce-2fe3-769e-4e794af9ea52"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports child woke up around midnight barking and wheezing, received breathing treatments, and went home by two.",
+        "source_ids": [
+          "s02"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports child is better and running around again, though he coughed a little last night.",
+        "source_ids": [
+          "s04"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Child reports getting a sticker at the hospital.",
+        "source_ids": [
+          "s05"
+        ],
+        "attributed_to": "child",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports child is taking Pulmicort nebulizer at night and ProAir inhaler with mask and spacer when he wheezes, having used ProAir three times since getting home.",
+        "source_ids": [
+          "s07"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports thinking Pulmicort was just for bedtime and not giving it in the morning.",
+        "source_ids": [
+          "s09"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Oxygen saturation is 98 percent on room air.",
+        "source_ids": [
+          "s10"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Lungs are clear with no retractions.",
+        "source_ids": [
+          "s10"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "A",
+        "text": "Asthma with an acute exacerbation, resolving.",
+        "source_ids": [
+          "s11"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Give the Pulmicort nebulizer every morning and every night.",
+        "source_ids": [
+          "s12"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Use the ProAir with the mask and spacer, two puffs every four hours as needed.",
+        "source_ids": [
+          "s13"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Print a copy of the asthma action plan for the preschool.",
+        "source_ids": [
+          "s14"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Return for follow-up in two weeks.",
+        "source_ids": [
+          "s15"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      }
+    ],
+    "diagnoses": [
+      {
+        "icd10": "J45.901",
+        "label": "Unspecified asthma with (acute) exacerbation",
+        "certainty": "confirmed",
+        "source_ids": [
+          "s11"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,181 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "prompt_version": "note-v3",
+  "response": {
+    "statements": [
+      {
+        "section": "S",
+        "text": "Parent reports Darryl was seen in the emergency room at Mount Auburn yesterday for his asthma.",
+        "source_ids": [
+          "s01",
+          "chart:enc:37d59dbe-6090-c49b-ef9c-ac5055e23009"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports Darryl started coughing and wheezing two nights ago after spending the day at his grandmother's house with a cat.",
+        "source_ids": [
+          "s02"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports Darryl was breathing really fast yesterday morning, prompting the emergency room visit.",
+        "source_ids": [
+          "s02"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports Darryl received breathing treatments and a dose of steroid medicine in the emergency room and improved after about an hour.",
+        "source_ids": [
+          "s04"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports Darryl has been better since coming home, coughed a bit last night, slept, and has been taking the albuterol inhaler every four hours.",
+        "source_ids": [
+          "s06"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Child reports his chest does not feel tight anymore and he just coughs a little.",
+        "source_ids": [
+          "s07"
+        ],
+        "attributed_to": "child",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports Darryl has been missing his evening puffs of Flovent for the last week or so since school ended.",
+        "source_ids": [
+          "s09"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports they have a spacer at home, but Darryl does not like it and mostly sprays the inhaler directly into his mouth.",
+        "source_ids": [
+          "s11"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent asks if Darryl can start day camp this week.",
+        "source_ids": [
+          "s16"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Clinician observed Darryl's oxygen saturation is 97 percent on room air and his breathing rate is 22.",
+        "source_ids": [
+          "s15"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Clinician auscultated a few scattered wheezes on both sides with good air movement and no retractions.",
+        "source_ids": [
+          "s15"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "A",
+        "text": "Clinician assessed the patient's condition as asthma with an acute exacerbation, noting that he is improving.",
+        "source_ids": [
+          "s17"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician instructed to keep giving albuterol two puffs every four hours as needed for cough or wheeze, and to call or return to the emergency room if needed more often.",
+        "source_ids": [
+          "s18"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician instructed to keep Flovent at two puffs twice a day every day, including the evening dose, and to use the spacer with both inhalers.",
+        "source_ids": [
+          "s19"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician provided a written asthma action plan showing what to do in the green, yellow, and red zones.",
+        "source_ids": [
+          "s20"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician advised keeping Darryl away from the cat for now due to his animal dander allergy.",
+        "source_ids": [
+          "s21"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician stated Darryl can go to day camp once he is no longer coughing at night.",
+        "source_ids": [
+          "s22"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician recommended a follow-up visit in four weeks to recheck his asthma.",
+        "source_ids": [
+          "s23"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      }
+    ],
+    "diagnoses": [
+      {
+        "icd10": "J45.901",
+        "label": "Unspecified asthma with (acute) exacerbation",
+        "certainty": "confirmed",
+        "source_ids": [
+          "s17"
+        ]
+      }
+    ]
+  }
+}

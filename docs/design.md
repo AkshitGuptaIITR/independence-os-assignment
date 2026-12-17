@@ -121,7 +121,7 @@ The packet is labelled as an internal representation; it is not X12.
 
 ## 10. RCM rules
 
-The list with sources is `RULES` in `asthma_flow/rcm.py` (R01–R13 before approval, W01 warning, G01 at submission).
+The list with sources is `RULES` in `asthma_flow/rcm.py` (R01–R13 before approval, W01 and W02 warnings, G01 at submission).
 
 ## 11. LLM use
 

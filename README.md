@@ -20,7 +20,7 @@ uv run python -m asthma_flow eval      # replays the committed run; no key neede
 uv run pytest
 ```
 
-The eval suite currently reports **FAIL** (`workflow` 0.9750 / 78 of 80 expectations met, caused by `v04` missing `J45.909`, with all other metrics and safety gates passing and 0 case errors) and exits with code `1`; this is the measured result reported in [evals/results/report.md](evals/results/report.md), not a setup error.
+The eval suite currently reports **PASS** and exits with code `0` (prompt `note-v3`; 0 invented facts, 9/234 missed facts, 1/214 wrong speaker, 0/20 wrong codes, workflow 80/80, all safety gates 0, 0 case errors). The previous prompt, `note-v2`, failed on one case (v04); the fix and the before/after numbers are in [docs/evals.md, section 12](docs/evals.md#12-analysis-of-the-committed-run).
 
 Optional live LLM calls:
 
@@ -44,7 +44,7 @@ Running `uv run python -m asthma_flow demo` executes the `v01` visit end to end 
 1. **Gap before (`gap_before.json`)**: Guardian evaluates AAF-E eligibility on the episode date and opens `CareGapReferral`.
 2. **Pre-visit checklist (`checklist.json`, `checklist.md`)**: Scribe extracts rule-based chart facts, gaps, and questions to ask.
 3. **SOAP note (`note.json`, `note.md`)**: Scribe drafts statements and diagnosis candidates with Gemini and verifies every source ID, speaker attribution, medication/number claim, and code in code.
-4. **Claim packet (`packet.json`)**: Scribe maps accepted confirmed diagnoses and service lines into an internal claim packet, and RCM runs pre-checks (`R01`–`R13`, `W01`).
+4. **Claim packet (`packet.json`)**: Scribe maps accepted confirmed diagnoses and service lines into an internal claim packet, and RCM runs pre-checks (`R01`–`R13` block; `W01`, `W02` warn at approval).
 5. **Clinician approval (`approval.json`)**: Approves the note and binds a SHA-256 hash of the clinical content; the default demo prints and records **SIMULATED CLINICIAN APPROVAL**, while `--interactive` prompts a human to confirm in the terminal.
 6. **Submission, outcome, and gap update (`claim_result.json`, `outcome.json`, `gap_after.json`, `demo.sqlite`, `trace.json`)**: RCM submits to the mock payer (requiring valid approval `G01`), Scribe emits `VisitOutcome`, Guardian closes the clinical follow-up gap independently of payment status, and the SQLite store and trace (`trace.json`) preserve the audit trail.
 
@@ -95,9 +95,10 @@ uv run python scripts/extract_subset.py synthea/output/csv data/synthea_subset
 The eval analysis (each failure and its probable cause) is in [docs/evals.md, section 12](docs/evals.md#12-analysis-of-the-committed-run).
 
 **Not finished**
-- **The eval suite fails on one case (v04).** The model proposed no diagnosis for a resolved exacerbation, so the claim was blocked and the gap stayed open. It is reported, not fixed: the limits and gold labels were not changed.
-- **Consistency is not measured.** Each visit is scored on one model answer. How often a case passes over repeated runs is unknown.
-- **The verifier is not tested by real model output.** In the committed run the model made no errors of the kinds the verifier catches (traps, bad sources, extra codes); its catching is shown by unit tests only.
+- **The v04 fix is measured on the case that motivated it.** Prompt `note-v2` failed v04 (no diagnosis for a resolved exacerbation). `note-v3` states the coding rule that ASSUMPTIONS B4 had already decided, and the eval now passes, but on the same 20 cases. A held-out set would be needed to show the fix generalises.
+- **Consistency is not measured.** Each visit is scored on one model answer per prompt. The two runs differ in 5 missed facts, so run-to-run variation is real but unmeasured.
+- **Recall is the weak point.** 9 of 234 gold facts are missed, most often the ED visit that the clinician mentions in the opening line.
+- **The verifier is not tested by real model output.** In both runs the model made no errors of the kinds the verifier catches (traps, bad sources, extra codes); its catching is shown by unit tests only.
 - **Statement meaning is not checked.** A statement that cites a real segment but changes its meaning passes both the verifier and the eval (`docs/evals.md`, shortcoming 3).
 - **Gold labels have not been reviewed by a clinician**, and the transcripts are short, clean and pre-segmented.
 - **Payer scope:** one mock Exchange plan. No Medicaid profile (EPSDT, Medicaid NCCI edits, state rules), no Exchange premium grace period, no patient responsibility, denial or appeal workflow.
@@ -105,9 +106,9 @@ The eval analysis (each failure and its probable cause) is in [docs/evals.md, se
 - Research note items marked *[verify]* in [docs/research_note.md](docs/research_note.md).
 
 **Next steps, in order**
-1. Fix v04 at both ends: a prompt rule that a resolved exacerbation is coded as uncomplicated asthma (new prompt version), and a deterministic warning at approval when the assessment mentions asthma but no asthma diagnosis was proposed. Re-run the eval and commit the new cache and results.
-2. Run `eval --refresh-llm` three times and report the spread per metric; repeat with a second model.
-3. Add eval cases where the model is likely to invent (long, noisy transcripts) so the verifier is tested on real output.
+1. Run `eval --refresh-llm` three times and report the spread per metric; repeat with a second model.
+2. Write a held-out set of new visits (not used while changing the prompt), including resolved exacerbations, to test whether the `note-v3` fix generalises.
+3. Improve recall of visit context (the ED visit in the clinician's opening line), then add cases where the model is likely to invent (long, noisy transcripts) so the verifier is tested on real output.
 4. Check statement meaning against the cited segment (an entailment check or an LLM judge calibrated on human labels), reported next to the deterministic scores.
 5. Clinician review of the gold labels; grow the set past 20 cases.
 6. Add a Medicaid payer profile, then the hospital ADT notification as Guardian's trigger.

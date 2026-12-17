@@ -325,10 +325,11 @@ def test_save_note_refuses_approved_overwrite_and_draft_creates_v2() -> None:
 
 
 def test_prompt_uses_parent_reports_and_v2() -> None:
-    """Prompt avoids 'Mother reports' bias and bumps version to note-v2 (P3-6)."""
-    assert NOTE_PROMPT_VERSION == "note-v2"
+    """Prompt avoids 'Mother reports' bias, bumps version to note-v3, and covers resolved exacerbations."""
+    assert NOTE_PROMPT_VERSION == "note-v3"
     assert "Parent reports..." in NOTE_SYSTEM_PROMPT
     assert "Mother reports..." not in NOTE_SYSTEM_PROMPT
+    assert "resolved or is over" in NOTE_SYSTEM_PROMPT
 
 
 def test_verify_statement_clock_time_support() -> None:

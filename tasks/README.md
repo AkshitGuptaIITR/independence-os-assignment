@@ -39,6 +39,8 @@ Do them in this order. `C` tasks are Claude's (decisions and gold labels), not A
 | T16 | Check each agent's trace and find where a failure started | T13, T15 | todo |
 | T14 | README and the 15-minute fresh-clone check | T16 | todo |
 | C3 | Research note, design doc review, eval report analysis | T16 | Claude + user |
+| T17 | W02: warn at approval when the assessment mentions asthma but no asthma diagnosis | C3 | todo |
+| T18 | Prompt note-v3 (resolved exacerbation → J45.909) and a fresh eval run | T17 | todo |
 
 ## Card template
 

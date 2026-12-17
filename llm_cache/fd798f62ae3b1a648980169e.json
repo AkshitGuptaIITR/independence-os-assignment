@@ -1,0 +1,153 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "prompt_version": "note-v3",
+  "response": {
+    "statements": [
+      {
+        "section": "S",
+        "text": "Parent reports that the child had been coughing for a few days and could not stop wheezing on Saturday evening, leading to an emergency room visit where he received breathing treatments and was home by about eight.",
+        "source_ids": [
+          "s02"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports that before this attack, the child coughs most days and wakes up at night coughing two or three times a week.",
+        "source_ids": [
+          "s04"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Child reports having to stop running at recess sometimes because chest hurts.",
+        "source_ids": [
+          "s05"
+        ],
+        "attributed_to": "child",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports that the child uses the albuterol almost every day, sometimes twice a day, and every four hours since the emergency room visit.",
+        "source_ids": [
+          "s07"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Parent reports that the child takes Flovent two puffs in the morning and two at night.",
+        "source_ids": [
+          "s09"
+        ],
+        "attributed_to": "parent",
+        "status": "supported"
+      },
+      {
+        "section": "S",
+        "text": "Child demonstrates inhaler technique by shaking it, putting it in the spacer, pushing it, and breathing in.",
+        "source_ids": [
+          "s11"
+        ],
+        "attributed_to": "child",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Clinician observed the child demonstrate inhaler technique with the spacer correctly on the second try.",
+        "source_ids": [
+          "s12"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Oxygen saturation is 96 percent on room air.",
+        "source_ids": [
+          "s13"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "Mild expiratory wheezes heard on both sides.",
+        "source_ids": [
+          "s13"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "O",
+        "text": "No retractions observed.",
+        "source_ids": [
+          "s13"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "A",
+        "text": "Clinician assesses moderate persistent asthma with an acute exacerbation.",
+        "source_ids": [
+          "s14"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician is changing the Flovent to the 220 microgram inhaler, two puffs twice a day.",
+        "source_ids": [
+          "s15"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician instructs to keep the albuterol, two puffs every four hours as needed for cough or wheeze.",
+        "source_ids": [
+          "s16"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician provides an updated written asthma action plan with the new Flovent dose.",
+        "source_ids": [
+          "s17"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      },
+      {
+        "section": "P",
+        "text": "Clinician recommends a follow-up visit in four weeks.",
+        "source_ids": [
+          "s18"
+        ],
+        "attributed_to": "clinician",
+        "status": "supported"
+      }
+    ],
+    "diagnoses": [
+      {
+        "icd10": "J45.41",
+        "label": "Moderate persistent asthma with (acute) exacerbation",
+        "certainty": "confirmed",
+        "source_ids": [
+          "s14"
+        ]
+      }
+    ]
+  }
+}

@@ -46,6 +46,9 @@ RULES: dict[str, tuple[str, str, str]] = {
             "(service line chosen_by == clinician)", "ASSUMPTIONS.md B5"),
     "W01": ("WARN", "The note has conflicting or not_supported statements; shown at approval",
             "Provenance review"),
+    "W02": ("WARN", "The clinician's assessment mentions asthma but the note has no accepted, "
+            "confirmed asthma diagnosis; shown at approval",
+            "AAF-E needs an asthma diagnosis on the follow-up; ICD-10-CM Guidelines I.A.19"),
     "G01": ("BLOCK", "At submission: a valid approval exists and its hash matches the packet",
             "Assignment: no claim leaves without clinician approval"),
 }
@@ -123,8 +126,8 @@ def _check_timely_filing(packet: ClaimPacket, submit_on: date, payer_cfg: dict) 
 
 
 def precheck(con: sqlite3.Connection, packet: ClaimPacket, note, submit_on: date) -> list[ClaimIssue]:
-    """Run R01-R13 and W01 on an unapproved packet and return all issues found (empty = clean).
-    `note` is the SoapNote the packet came from (needed for R05 and W01)."""
+    """Run R01-R13, W01 and W02 on an unapproved packet and return all issues found (empty = clean).
+    `note` is the SoapNote the packet came from (needed for R05, W01, and W02)."""
     issues: list[ClaimIssue] = []
     icd_cfg = cfg("icd10cm_subset")
     svc_codes = cfg("service_codes")["codes"]
@@ -223,6 +226,27 @@ def precheck(con: sqlite3.Connection, packet: ClaimPacket, note, submit_on: date
         ]
         if flagged:
             issues.append(issue("W01", f"Note contains flagged or non-supported statements: {', '.join(flagged)}"))
+
+    # W02
+    if note is not None:
+        asthma_codes = set(icd_cfg["asthma_value_set"])
+        ids = [
+            st.statement_id for st in note.statements
+            if st.section == "A"
+            and st.attributed_to == "clinician"
+            and st.status == "supported"
+            and "asthma" in st.text.lower()
+        ]
+        has_asthma_dx = any(
+            d.icd10 in asthma_codes and d.status == "accepted" and d.certainty == "confirmed"
+            for d in note.diagnoses
+        )
+        if ids and not has_asthma_dx:
+            issues.append(issue(
+                "W02",
+                f"Assessment mentions asthma ({', '.join(ids)}) but no confirmed asthma diagnosis "
+                "is on the note; add one or confirm that none applies",
+            ))
 
     return issues
 
